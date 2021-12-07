@@ -4,4 +4,4 @@ Lembretes:
 
 * [**Divipola** sem fonte e em PDF](http://www.antioquiadatos.gov.co/index.php/anuario-estadistico-de-antioquia-2017/1-2-2-division-politico-administrativa-de-colombia)
 * [ISO_3166-2:CO](https://en.wikipedia.org/wiki/ISO_3166-2:CO), sem relação com códigos numéricos DANE
-* [numéricos DANE complementares do ISO](http://www.antioquiadatos.gov.co/index.php/anuario-estadistico-de-antioquia-2017/1-2-2-division-politico-administrativa-de-colombia)
+* [numéricos DANE complementares do ISO](http://www.antioquiadatos.gov.co/index.php/anuario-estadistico-de-antioquia-2017/1-2-2-division-politico-administrativa-de-colombia) ([cache da fonte](https://webcache.googleusercontent.com/search?q=cache:OMizBJSqsrIJ:https://geoportal.dane.gov.co/descargas/metadatos/historicos/archivos/Resumen_2011.xls+&cd=1&hl=en&ct=clnk&gl=br&client=ubuntu))
