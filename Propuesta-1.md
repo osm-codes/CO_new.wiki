@@ -20,7 +20,7 @@ Grade orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), co
 
 Las células *L0* se someten a refinamiento.
 
-## Implementacion
+## Implementacion de la Ilustración
 
 * SRID inserido por  [`pubLib05pgis-extraSRID.sql`](https://github.com/AddressForAll/pg_pubLib-v1/blob/main/src/pubLib05pgis-extraSRID.sql).
 
