@@ -3,6 +3,7 @@ Cuadrícula orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base3
 Adoptamos una **cobertura de 31+1 células** (del nivel jerárquico *L0*), siendo 31 continentais e 1 celda más grande con una cuadrícula independiente para las islas.
 
 ## Características de la cuadrícula de cobertura de esta propuesta
+<img align="right" width="180" src="https://github.com/osm-codes/CO_new/blob/main/assets/powers2-grid.png">
 
 * Sistema de referencia espacial: `SRID 9377` ([IGAC](https://origen.igac.gov.co/herramientas.html)).
 
@@ -20,7 +21,11 @@ Adoptamos una **cobertura de 31+1 células** (del nivel jerárquico *L0*), siend
 
 &nbsp;&nbsp;![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-cover-L0.png)
 
-Las células *L0* se someten a refinamiento.
+Las células *L0* se someten a refinamiento recursivo:
+
+***L1*** con 131km : ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L1.png)
+
+***L3*** con &nbsp;32km: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L3.png)
 
 ## Implementacion de la Ilustración
 
@@ -97,7 +102,3 @@ CREATE TABLE co_new_trial1_L3_32km AS
   WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') ) 
 ; 
 ```
-
-***L1***: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L1.png)
-
-***L3***: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L3.png)
