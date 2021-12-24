@@ -95,3 +95,7 @@ CREATE TABLE co_new_trial1_L3_32km AS
   WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') ) 
 ; 
 ```
+
+***L1***: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L1.png)
+
+***L3***: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L3.png)
