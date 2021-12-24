@@ -1,0 +1,47 @@
+Grade orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), conforme eleito em el [formulario de votación de geocódigo](https://forms.gle/WBebq4ZU6ZfQvGhHA).  Adoptamos una **cobertura de 31+1 células** (nivel jerárquico *L0*), siendo 31 continentais e 1 celda más grande con una cuadrícula independiente para las islas.
+
+## Características da grade de cobertura desta **Proposta 1**
+
+* Sistema de referencia espacial: `SRID 9377` ([IGAC](https://origen.igac.gov.co/herramientas.html)).
+
+* Caja de cuadrícula sin islas, definidas no SRID: `xmin = 4304477; ymin = 1089833; xmax = 5685106; ymax = 2957996`.
+
+* Características de la jerarquía y del geocódigo:
+  * Relación de refinamiento: `4` ([conforme OGC](https://docs.opengeospatial.org/as/15-104r5/15-104r5.html), *"relación entre el número de células secundarias y las células madre"*).
+  * Resolución del refinamento: tamaños de cuadrícula de [potencias de 2](https://github.com/osm-codes/CO_new/blob/main/assets/powers2-grid.png).
+  * Base de la representacion numérica: opcionales  `base32` e `base16h` (ver "Hierarchical cell codes" en [simulaciones](https://ppkrauss.github.io/Sfc4q/)).
+  * Alfabeto: pendientes representantes de Colombia [contestar el formulario](https://forms.gle/WBebq4ZU6ZfQvGhHA).
+
+* Tamaño del lado de la celda *L0*: `262,144 km`
+
+* Ilustración, por cobertura *L0* con identificación secuencial decimal:
+
+&nbsp;&nbsp;![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-cover-L0.png)
+
+## Implementacion
+
+* SRID inserido por  [`pubLib05pgis-extraSRID.sql`](https://github.com/AddressForAll/pg_pubLib-v1/blob/main/src/pubLib05pgis-extraSRID.sql).
+
+* Caja [definida por Luis](https://github.com/osm-codes/CO_new/issues/2#issuecomment-978145188), implementada com `ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 9377)`.
+
+* Cobertura de avaliação: conforme [algoritmo ST_SquareGrid](https://postgis.net/docs/manual-dev/ST_SquareGrid.html), parametrizado por tamanho 262144 metros.
+
+```sql
+DROP table IF EXISTS co_new_trial1_cell262km
+;
+CREATE TABLE co_new_trial1_cell262km AS
+ WITH grid AS ( -- Terrestrial box:
+  SELECT size, (ST_SquareGrid(  size, ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 9377)  )).*
+  FROM (SELECT 262144 as size) t0
+ )
+  SELECT ROW_NUMBER() OVER() as gid,  geom
+  FROM grid
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') ) 
+;
+DELETE FROM co_new_trial1_cell262km WHERE gid=3   -- remove island
+;
+UPDATE co_new_trial1_cell262km SET gid=n
+FROM (SELECT ROW_NUMBER() OVER() AS n, gid FROM co_new_trial1_cell262km) t
+WHERE co_new_trial1_cell262km.gid=t.gid
+;
+```
