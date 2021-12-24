@@ -1,6 +1,6 @@
 Grade orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), conforme eleito em el [formulario de votación de geocódigo](https://forms.gle/WBebq4ZU6ZfQvGhHA).  Adoptamos una **cobertura de 31+1 células** (nivel jerárquico *L0*), siendo 31 continentais e 1 celda más grande con una cuadrícula independiente para las islas.
 
-## Características da grade de cobertura desta **Proposta 1**
+## Características de la cuadrícula de cobertura de esta propuesta
 
 * Sistema de referencia espacial: `SRID 9377` ([IGAC](https://origen.igac.gov.co/herramientas.html)).
 
@@ -22,9 +22,9 @@ Grade orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), co
 
 * SRID inserido por  [`pubLib05pgis-extraSRID.sql`](https://github.com/AddressForAll/pg_pubLib-v1/blob/main/src/pubLib05pgis-extraSRID.sql).
 
-* Caja [definida por Luis](https://github.com/osm-codes/CO_new/issues/2#issuecomment-978145188), implementada com `ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 9377)`.
+* Caja [definida por Luis](https://github.com/osm-codes/CO_new/issues/2#issuecomment-978145188), implementada con `ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 9377)`.
 
-* Cobertura de avaliação: conforme [algoritmo ST_SquareGrid](https://postgis.net/docs/manual-dev/ST_SquareGrid.html), parametrizado por tamanho 262144 metros.
+* Cobertura de evaluación: según  [algoritmo ST_SquareGrid](https://postgis.net/docs/manual-dev/ST_SquareGrid.html), parametrizado por tamaño de 262144 metros.
 
 ```sql
 DROP table IF EXISTS co_new_trial1_cell262km
