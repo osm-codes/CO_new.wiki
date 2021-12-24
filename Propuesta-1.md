@@ -10,7 +10,7 @@ Adoptamos una **cobertura de 31+1 células** (del nivel jerárquico *L0*), siend
 * Caja de cuadrícula sin islas, definidas no SRID: <br/>`xmin = 4304477; ymin = 1089833; xmax = 5685106; ymax = 2957996`.
 
 * Características de la jerarquía y del geocódigo:
-  * Relación de refinamiento: `4` <br/>([conforme OGC](https://docs.opengeospatial.org/as/15-104r5/15-104r5.html), *"relación entre el número de células secundarias y las células madre"*).
+  * Relación de refinamiento: `4` <br/>([conforme OGC](https://docs.opengeospatial.org/as/15-104r5/15-104r5.html) es la *"relación entre el número de células secundarias y las células madre"*).
   * Resolución del refinamento: tamaños de cuadrícula de [potencias de 2](https://github.com/osm-codes/CO_new/blob/main/assets/powers2-grid.png). (ver tabla ilustrativa)
   * Base de la representacion numérica: opcionales  `base32` e `base16h` (ver "Hierarchical cell codes" en [simulaciones](https://ppkrauss.github.io/Sfc4q/)).
   * Alfabeto: pendientes representantes de Colombia [contestar el formulario](https://forms.gle/WBebq4ZU6ZfQvGhHA).
