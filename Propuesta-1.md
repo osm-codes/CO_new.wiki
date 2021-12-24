@@ -1,4 +1,6 @@
-Cuadrícula orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), conforme eleito em el [formulario de votación de geocódigo](https://forms.gle/WBebq4ZU6ZfQvGhHA).  Adoptamos una **cobertura de 31+1 células** (nivel jerárquico *L0*), siendo 31 continentais e 1 celda más grande con una cuadrícula independiente para las islas.
+Cuadrícula orientada a geocódigos [base32](https://en.wikipedia.org/wiki/Base32), conforme elección en curso em el [formulario de votación de geocódigo](https://forms.gle/WBebq4ZU6ZfQvGhHA) (¡participar!).
+
+Adoptamos una **cobertura de 31+1 células** (del nivel jerárquico *L0*), siendo 31 continentais e 1 celda más grande con una cuadrícula independiente para las islas.
 
 ## Características de la cuadrícula de cobertura de esta propuesta
 
