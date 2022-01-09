@@ -102,3 +102,9 @@ CREATE TABLE co_new_trial1_L3_32km AS
   WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') ) 
 ; 
 ```
+## Implementaciones con buena performance
+
+Morton encode/decode: 
+* Go lang https://mmcloughlin.com/posts/geohash-assembly
+* C++ lang https://github.com/Forceflow/libmorton
+* ...
