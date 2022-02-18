@@ -22,19 +22,15 @@ Adoptamos una **cobertura de 31+1 células** (del nivel jerárquico *L0*), siend
 
 * Ilustración, por cobertura *L0* con identificación secuencial decimal:
 
-&nbsp;&nbsp;![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-cover-L0.png)
+&nbsp;&nbsp;![](https://github.com/osm-codes/CO_new/raw/main/assets/rHEALPix%20_grid-CO-test2.png)
 
-Las células *L0* se someten a refinamiento recursivo:
-
-***L1*** con 131km : ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L1.png)
-
-***L3*** con &nbsp;32km: ![](https://github.com/osm-codes/CO_new/raw/main/assets/grid_proposal-trial01-L3.png)
+Las células *L0* se someten a refinamiento recursivo...
 
 ## Implementacion de la Ilustración
 
 * SRID inserido por  [`pubLib05pgis-extraSRID.sql`](https://github.com/AddressForAll/pg_pubLib-v1/blob/main/src/pubLib05pgis-extraSRID.sql).
 
-* Caja [definida por Luis](https://github.com/osm-codes/CO_new/issues/2#issuecomment-978145188), implementada con `ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 9377)`.
+* Caja [definida por Luis](https://github.com/osm-codes/CO_new/issues/2#issuecomment-978145188), implementada con `ST_MakeEnvelope(4304477, 1089833, 5685106, 2957996, 955001)`.
 
 * Cobertura de evaluación: según  [algoritmo ST_SquareGrid](https://postgis.net/docs/manual-dev/ST_SquareGrid.html), parametrizado por tamaño de 262144 metros.
 
@@ -48,7 +44,7 @@ INSERT INTO spatial_ref_sys (srid, auth_name, auth_srid, proj4text, srtext) VALU
 ( -- rHEALPix:
   955001, -- arbitrary number, "DGGS projections" counter, from 955001 to 955099.
   'DGGS:01:rHEALPix',
-  9377,
+  9378,
   '+proj=rhealpix +ellps=WGS84 +south_square=0 +north_square=2',
   NULL -- no srtext
 )
@@ -67,7 +63,6 @@ CREATE TABLE co_new_trial2_L0_262km AS
   -- WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,955001) FROM countries WHERE iso_a2='CO') )
 ;
 
-
 --DELETE FROM co_new_trial1_L0_262km WHERE gid=3   -- remove island
 ;
 UPDATE co_new_trial2_L0_262km SET gid=n
@@ -76,18 +71,18 @@ WHERE co_new_trial2_L0_262km.gid=t.gid
 ;
 -----
 
-DROP TABLE IF EXISTS co_new_trial1_L1_131km
+DROP TABLE IF EXISTS co_new_trial2_L1_131km
 ;
-CREATE TABLE co_new_trial1_L1_131km AS
+CREATE TABLE co_new_trial2_L1_131km AS
  WITH grids AS (
    SELECT DISTINCT geom FROM (
     SELECT (ST_SquareGrid(131072,cn.geom)).*
-    FROM co_new_trial1_L0_262km cn
+    FROM co_new_trial2_L0_262km cn
    ) t
   )
   SELECT ROW_NUMBER() OVER() as gid, geom
   FROM grids
-  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') )
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,955001) FROM countries WHERE iso_a2='CO') )
 ;
 ```
 
@@ -104,7 +99,7 @@ CREATE TABLE co_new_trial1_L2_65km AS
   )
   SELECT ROW_NUMBER() OVER() as gid, geom
   FROM grids
-  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') )
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,955001) FROM countries WHERE iso_a2='CO') )
 ;
 
 DROP TABLE IF EXISTS co_new_trial1_L3_32km
@@ -118,7 +113,7 @@ CREATE TABLE co_new_trial1_L3_32km AS
   )
   SELECT ROW_NUMBER() OVER() as gid, geom
   FROM grids
-  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') )
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,955001) FROM countries WHERE iso_a2='CO') )
 ;
 ```
 ## Implementaciones con buena performance
