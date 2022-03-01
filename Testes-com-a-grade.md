@@ -4,6 +4,48 @@ Duas regiões foram analisadas:
 * Montanitas https://www.openstreetmap.org/#map=19/3.45997/-76.57543
 * e Soledad.
 
+## Amostras
+
+```sql
+DROP TABLE fredy2;
+DROP TABLE fredy1;
+
+CREATE TABLE fredy1 AS
+  SELECT gid,geouri, j->>'code' AS code,  substr(j->>'code',5,4) as endereco,
+         st_centroid(str_ggeohash_draw_cell_bybox(jsonb_array_to_floats(j->'box'),true,9377)) as pt,
+         str_ggeohash_draw_cell_bybox(jsonb_array_to_floats(j->'box'),true,9377) as geom
+  FROM (
+    SELECT gid,geouri, libgrid_co.osmcode_encode2(geouri,7) AS j
+    FROM (VALUES
+        (1,'geo:3.4588817,-76.5743308'),
+        (2,'geo:3.4588344,-76.5750212'),
+        (3,'geo:3.4587984,-76.5750062'),
+        (4,'geo:3.4587535,-76.5749868'),
+        (5,'geo:3.4588194,-76.5750392'),
+        (6,'geo:3.45878610,-76.57501858'),
+        (7,'geo:3.45870039,-76.57500548'),
+        (8,'geo:3.45864125,-76.57498377')
+
+      --(1,'geo:3.46103000261,-76.57770034945'),
+      --(2,'geo:3.46103208489,-76.57391243547'),
+      --(3,'geo:3.45834677198,-76.57390575999'),
+      --(4,'geo:3.45834677198,-76.57770076667'),
+      --(5,'geo:4.711111,-74.072222')
+    ) t(gid,geouri)
+  ) t2;
+
+  CREATE TABLE fredy2 AS
+    SELECT gid,geouri, j->>'code' AS code,
+           str_ggeohash_draw_cell_bybox(jsonb_array_to_floats(j->'box'),true,9377) as geom
+    FROM (
+      SELECT gid,geouri, libgrid_co.osmcode_encode2(geouri,4) AS j
+      FROM (VALUES
+        (1,'geo:3.4588817,-76.5743308'),
+        (2,'geo:3.4588344,-76.5750212')
+      ) t(gid,geouri)
+    ) t2;
+```
+## Grades para uso no QGIS
 ```sql
 DROP TABLE fredy2022_Montanitas;
 DROP TABLE fredy2022_grid_montanitas_4digits;
