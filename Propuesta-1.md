@@ -108,3 +108,13 @@ Morton encode/decode:
 * Go lang https://mmcloughlin.com/posts/geohash-assembly
 * C++ lang https://github.com/Forceflow/libmorton
 * ...
+
+## Subgrade das ilhas
+
+As 31 células de cobertura da Colômbia continental possuem 262,144 km de lado. A célula de cobertura Colômbia insular previsava ter mais que
+
+1330 km, que é a distância vertical entre a ilha mais ao norte do Arquipélogo de San Andrés (mar Caribe), e a ilha de Malpelo (Océano Pacífico).
+Para manter a compatibilidade das células, a nova "grade insular"
+precisava partir de um quadrado da tabela de potencias de 2.
+O próximo equivale a 8x8 quadrados de 262 km, que é o quadrado de 2097,152 km de lado.
+
