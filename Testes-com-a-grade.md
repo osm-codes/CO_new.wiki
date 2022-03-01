@@ -1,4 +1,8 @@
 
+## Geração de grades a partir de polígonos
+Duas regiões foram analisadas:
+* Montanitas https://www.openstreetmap.org/#map=19/3.45997/-76.57543
+* e Soledad.
 
 ```sql
 DROP TABLE fredy2022_Montanitas;
