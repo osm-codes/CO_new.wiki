@@ -100,7 +100,7 @@ CREATE TABLE co_new_trial1_L3_32km AS
   SELECT ROW_NUMBER() OVER() as gid, geom
   FROM grids
   WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM countries WHERE iso_a2='CO') ) 
-; 
+;
 ```
 ## Implementaciones con buena performance
 
@@ -111,10 +111,20 @@ Morton encode/decode:
 
 ## Subgrade das ilhas
 
-As 31 células de cobertura da Colômbia continental possuem 262,144 km de lado. A célula de cobertura Colômbia insular previsava ter mais que
+As 31 células de cobertura da Colômbia continental possuem 262,144 km de lado.
+A célula de cobertura Colômbia insular previsava ter mais que ~1300 km, que é a distância vertical entre a ilha mais ao norte no mar Caribe e  a  mais ao sul no  Pacífico.<!-- do Arquipélogo de San Andrés e ilha de Malpelo -->
+Para manter a compatibilidade das células, a nova "grade insular" precisava partir de um quadrado da tabela de potencias de 2.
+O próximo equivale a 8x8 quadrados de 262,144 km, que é o quadrado de 2097,152 km de lado.
 
-1330 km, que é a distância vertical entre a ilha mais ao norte do Arquipélogo de San Andrés (mar Caribe), e a ilha de Malpelo (Océano Pacífico).
-Para manter a compatibilidade das células, a nova "grade insular"
-precisava partir de um quadrado da tabela de potencias de 2.
-O próximo equivale a 8x8 quadrados de 262 km, que é o quadrado de 2097,152 km de lado.
+Item|Valor
+----|-------------
+Medida do lado de uma célula de cobertura:|262144 km
+Distância entre as ilhas mais distantes:|~1300000 km
+Multiplos de potências de 2 do lado:| 
+Lado vezes 2 é menor que distância:|524288 km
+Lado vezes 4 é menor que distância:|1048576 km
+Lado vezes 8 é maior (!) que distância:|2097152 km
 
+O melhor encaixe que se consegue, preservando-se a **compatibilidade** entre tamanhos das subcéluas, é supondo uma **célula de cobertura de 2097152 km** para a Colômbia insular.
+
+ 
