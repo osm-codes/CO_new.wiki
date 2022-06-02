@@ -2,7 +2,7 @@ Interface simples com leflet: http://osm.codes/co/
 
 Teste retorno geojson:
 
-```
+```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
    p_geom    geometry(POINT),
    code_size int       default 8,
@@ -28,7 +28,7 @@ $f$ LANGUAGE SQL IMMUTABLE;
 
 Trecho nginx dentro de osm.codes:
 
-```
+```nginx
 location /co/geo: {
   rewrite "^/co/?(geo:\-?\d+\.?\d*,\-?\d+\.?\d*)"
           /rpc/osmcode_encode2?uri=$1
@@ -38,7 +38,7 @@ location /co/geo: {
 ```
 
 java script:
-```
+```javascript
 var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 var osmAttrib	= '&copy; <a href="https://osm.org/copyright">OpenStreetMap contributors</a>';
 var mapboxUrl	= 'https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
