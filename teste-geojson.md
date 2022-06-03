@@ -1,5 +1,7 @@
 Interface simples com leflet: http://osm.codes/co/
 
+Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
+
 Teste retorno geojson:
 
 ```sql
