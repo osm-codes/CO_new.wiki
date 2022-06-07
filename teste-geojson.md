@@ -1,8 +1,14 @@
-Interface simples com leflet: http://osm.codes/co/
-
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
 Teste retorno geojson:
+- encode: `http://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
+- grade:  `http://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
+- decode: `http://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: http://osm.codes/co/d/dD2
+
+Visualização com leaflet:
+- encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
+- grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
+
 
 ```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
