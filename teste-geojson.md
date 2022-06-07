@@ -48,6 +48,7 @@ var mapboxAttr	= 'Tiles from <a href="https://www.mapbox.com">Mapbox</a>.';
 var osmAndMapboxAttr	= osmAttrib + ' Tiles from <a href="https://www.mapbox.com">Mapbox</a>.';
 
 var code = new L.LayerGroup();
+var all_codes = new L.LayerGroup();
 
 var openstreetmap	= L.tileLayer(osmUrl,   {attribution: osmAttrib,detectRetina: true,minZoom: 0,maxZoom: 25 }),
     grayscale		= L.tileLayer(mapboxUrl,{id:'mapbox/light-v10',attribution: osmAndMapboxAttr,detectRetina: true,maxZoom: 25 }),
@@ -57,15 +58,16 @@ var openstreetmap	= L.tileLayer(osmUrl,   {attribution: osmAttrib,detectRetina: 
     ;
 
 var baseLayers = {
-    'OpenStreetMap': openstreetmap,
     'Grayscale': grayscale,
+    'OpenStreetMap': openstreetmap,
     'Streets': streets,
     'Satellite': satellite,
     'Satellite and street': satellitestreet
 };
 
 var overlays = {
-    'Code': code
+    'Current': code,
+    'All': all_codes
 };
 
 var map = L.map('map',{
@@ -73,7 +75,7 @@ var map = L.map('map',{
     zoom:   6,
     zoomControl: false,
     renderer: L.svg(),
-    layers: [openstreetmap, code]
+    layers: [grayscale, code]
 });
 
 var LeafIcon = L.Icon.extend({
@@ -94,34 +96,39 @@ layers.addTo(map);
 escala.addTo(map);
 zoom.addTo(map);
 
+var path = window.location.pathname.replace(/\/+$/,'');
+
 function onMapClick(e) {
-    fetch("http://osm.codes/co/geo:" + e.latlng['lat'] + "," + e.latlng['lng'] )
+    fetch( path + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng'] )
     .then(response => {return response.json()})
     .then(data =>
     {
-        console.log(data);
+        //console.log(data);
         code.clearLayers();
         
-        var popupContent = "latlng " + e.latlng;
-        popupContent += "<br>code: " + data.code;
-        popupContent += "<br>bbox: " + JSON.stringify(data.box);
+        var popupContent = "latlng: " + e.latlng['lat'] + "," + e.latlng['lng'];
+        //popupContent += "<br>bbox: " + JSON.stringify(data.box);
         
-        L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent).openPopup();
+        //L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent).openPopup();
+	L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent);
 
         L.geoJSON(data.features,{
             style:
                 function(feature)
                 {
-                    return {color: 'blue', fillColor: 'blue',};
+                    return {color: 'black', fillColor: 'black', fillOpacity: 0.1, dashArray: '1',};
                 },
             onEachFeature:
                 function onEachFeature(feature,layer)
                 {
                     var popupContent1 = "";
 
-                    popupContent1 += "Code: <br>";
+                    popupContent1 += "Code: " + feature.properties.code + "<br>";
+		    popupContent1 += "Area: " + feature.properties.area + "<br>";
+		    popupContent1 += "Side: " + feature.properties.side + "<br>";
 
                     layer.bindPopup(popupContent1);
+		    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
                 },
 //             pointToLayer:
 //                 function(feature,latlng)
@@ -131,7 +138,28 @@ function onMapClick(e) {
 //                 function(feature,layer)
 //                 {
 //                 }
-        }).addTo(code);
+	}).addTo(code);
+
+        L.geoJSON(data.features,{
+            style:
+                function(feature)
+                {
+                    
+			return {color: 'black', fillColor: 'black', fillOpacity: 0.1, dashArray: '1',};               
+		},
+            onEachFeature:
+                function onEachFeature(feature,layer)
+                {
+                    var popupContent1 = "";
+
+                    popupContent1 += "Code: " + feature.properties.code + "<br>";
+		    popupContent1 += "Area: " + feature.properties.area + "<br>";
+		    popupContent1 += "Side: " + feature.properties.side + "<br>";
+
+                    layer.bindPopup(popupContent1);
+		    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
+                }
+	}).addTo(all_codes);
     })
     .catch(err =>
     {
