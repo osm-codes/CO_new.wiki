@@ -10,6 +10,40 @@ Visualização com leaflet:
 - grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
 
 
+Criação da base de dados:
+```sh
+pushd /var/gits/_osmc/CO_new  ; git pull ; popd
+pushd /var/gits/_a4a/pg_pubLib-v1  ; git pull ; popd
+
+pushd /var/gits/_dg/preserv/src/
+make ini_ingest pg_db=dl20t_osmcodco
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_osmc/CO_new/src/gridLib.sql
+```
+Postgrest:
+
+```
+sudo docker run --rm --net=host -p 3120:3120 \
+  -e PGRST_DB_URI="postgres://postgres@localhost/dl20t_osmcodco" \
+  -e PGRST_DB_ANON_ROLE="postgres" \
+  -e PGRST_DB_SCHEMA="libgrid_co" \
+  -e PGRST_SERVER_PORT=3120 \
+  postgrest/postgrest
+
+ou no docker docker-compose.yml:
+
+pgrestDL20:
+image: postgrest/postgrest:latest
+restart: unless-stopped
+network_mode: host
+environment:
+  - RACK_ENV=production
+  - PGRST_DB_URI=postgres://postgres@localhost/dl20t_osmcodco
+  - PGRST_DB_ANON_ROLE=postgres
+  - PGRST_DB_SCHEMA=libgrid_co
+  - PGRST_SERVER_PORT=3120
+```
+
+SQL:
 ```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
    p_geom     geometry(POINT),
