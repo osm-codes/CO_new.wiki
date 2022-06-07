@@ -6,26 +6,159 @@ Teste retorno geojson:
 
 ```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
-   p_geom    geometry(POINT),
-   code_size int       default 8,
-   use_hex   boolean   default false
+   p_geom     geometry(POINT),
+   code_size  int       default 8,
+   view_child boolean   default false,
+   use_hex    boolean   default false
 ) RETURNS jsonb AS $f$
-
-  SELECT  jsonb_build_object( 'code',gid_code||(j->>'code'),  'box',j->'box' , 'type' , 'FeatureCollection', 'features', ARRAY[    Jsonb_build_object('type', 'Feature', 'geometry',ST_AsGeoJSON(str_ggeohash_draw_cell_bybox(jsonb_array_to_floats(j->'box'),true,9377))::jsonb) ]  )
-  FROM (
-    SELECT CASE WHEN use_hex THEN l0.gid_code_hex ELSE l0.gid_code END as gid_code,
-           str_ggeohash_encode2(
-              ST_X(t.geom), ST_Y(t.geom),
-              code_size,
-              CASE WHEN use_hex THEN 4 ELSE 5 END,
-              CASE WHEN use_hex THEN '0123456789abcdef' ELSE '0123456789BCDFGHJKLMNPQRSTUVWXYZ' END,
-              l0.bbox  -- cover-cell specification
-            ) AS j
-    FROM libgrid_co.L0_cell262km l0,
-         (SELECT CASE WHEN ST_SRID(p_geom)=9377 THEN p_geom ELSE ST_Transform(p_geom,9377) END) t(geom)
-    WHERE ST_Contains(l0.geom,t.geom)
-  ) t2
+SELECT 
+    CASE
+    WHEN (code_size-1) = 0
+    THEN
+    (
+        SELECT jsonb_build_object(
+            'type', 'FeatureCollection',
+            'features',
+                (
+                    CASE 
+                    WHEN view_child IS FAlSE
+                    THEN ST_AsGeoJSONb(
+                        str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),
+                        6,0,null,
+                        jsonb_build_object(
+                            'code', gid_code,
+                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true),
+                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true))
+                            )
+                        )::jsonb 
+                    ELSE (
+                        SELECT jsonb_agg(
+                            ST_AsGeoJSONb(geom,6,0,null,
+                                jsonb_build_object(
+                                    'code', ghs,
+                                    'area', ST_Area(geom,true),
+                                    'side', SQRT(ST_Area(geom,true))
+                                    )
+                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code,true,9377)
+                        )
+                    END
+                )
+            )
+        FROM (
+            SELECT CASE WHEN use_hex THEN l0.gid_code_hex ELSE l0.gid_code END as gid_code,
+                    l0.bbox
+            FROM libgrid_co.L0_cell262km l0,
+                (SELECT CASE WHEN ST_SRID(p_geom)=9377 THEN p_geom ELSE ST_Transform(p_geom,9377) END) t(geom)
+            WHERE ST_Contains(l0.geom,t.geom)
+        ) t2
+    )
+    ELSE
+    (
+        SELECT jsonb_build_object(
+            'type', 'FeatureCollection',
+            'features',
+                (
+                    CASE 
+                    WHEN view_child IS FAlSE
+                    THEN ST_AsGeoJSONb(
+                        str_ggeohash_draw_cell_bybox(
+                            (jsonb_array_to_floats(j->'box')),true,9377),
+                            6,0,null,
+                            jsonb_build_object(
+                                'code', gid_code||(j->>'code'),
+                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true),
+                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true))
+                                )
+                            )::jsonb 
+                    ELSE (
+                        SELECT jsonb_agg(
+                            ST_AsGeoJSONb(geom,6,0,null,
+                                jsonb_build_object(
+                                    'code', ghs,
+                                    'area', ST_Area(geom,true),
+                                    'side', SQRT(ST_Area(geom,true))
+                                    )
+                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code||(j->>'code'),true,9377)
+                        )
+                    END
+                )
+            )
+        FROM (
+            SELECT CASE WHEN use_hex THEN l0.gid_code_hex ELSE l0.gid_code END as gid_code,
+                str_ggeohash_encode2(
+                    ST_X(t.geom), ST_Y(t.geom),
+                    (code_size-1),
+                    CASE WHEN use_hex THEN 4 ELSE 5 END,
+                    CASE WHEN use_hex THEN '0123456789abcdef' ELSE '0123456789BCDFGHJKLMNPQRSTUVWXYZ' END,
+                    l0.bbox  -- cover-cell specification
+                    ) AS j
+            FROM libgrid_co.L0_cell262km l0,
+                (SELECT CASE WHEN ST_SRID(p_geom)=9377 THEN p_geom ELSE ST_Transform(p_geom,9377) END) t(geom)
+            WHERE ST_Contains(l0.geom,t.geom)
+        ) t2
+    )
+    END
 $f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.osmcode_encode2_ptgeom(geometry(POINT),int,boolean,boolean)
+  IS 'Encodes geometry (of standard Colombia projection) as standard Colombia-OSMcode.'
+;
+
+CREATE or replace FUNCTION libgrid_co.osmcode_encode2(
+   lat        float,
+   lon        float,
+   code_size  int     default 8,
+   view_child boolean default false
+) RETURNS jsonb AS $wrap$
+  SELECT libgrid_co.osmcode_encode2_ptgeom(
+      ST_SetSRID(ST_MakePoint(lon,lat),4326),
+      code_size,
+      view_child
+    )
+$wrap$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.osmcode_encode2(float,float,int,boolean)
+  IS 'Encodes LatLon as the standard Colombia-OSMcode. Wrap for osmcode_encode2_ptgeom(geometry)'
+;
+
+CREATE FUNCTION libgrid_co.osmcode_encode2(
+  uri        text,
+  code_size  int     default 8,
+  view_child boolean default false
+) RETURNS jsonb AS $wrap$
+  SELECT libgrid_co.osmcode_encode2(latLon[1],latLon[2],code_size,view_child) -- pending uncertain_to_size
+  FROM (SELECT str_geouri_decode(uri)) t(latLon)
+$wrap$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.osmcode_encode2(text,int,boolean)
+  IS 'Encodes Geo URI to a standard Colombia-OSMcode. Wrap for osmcode_encode2(lat,lon)'
+;
+-- SELECT libgrid_co.osmcode_encode2('geo:-76.577,3.461');
+
+CREATE or replace FUNCTION libgrid_co.decode_geojson(
+   p_code text
+) RETURNS jsonb AS $f$
+  SELECT  jsonb_build_object(
+    'type' , 'FeatureCollection',
+    'features', ARRAY[ ST_AsGeoJSONb(geom,6,0,null,jsonb_build_object('code', upper(p_code), 'area', ST_Area(geom,true),
+    'side', SQRT(ST_Area(geom,true))    
+    ))::jsonb ]  )
+    FROM (SELECT str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(upper(p_code)),true,9377)) t(geom)
+$f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.decode_geojson(text)
+  IS 'Decodes Colombia-OSMcode.'
+;
+--SELECT libgrid_co.decode_geojson('HX7VgYKPW');
+
+CREATE or replace FUNCTION libgrid_co.ggeohash_GeomsFromPrefix(
+  prefix text DEFAULT '',
+  p_translate boolean DEFAULT false, -- true para converter em LatLong (WGS84 sem projeção)
+  p_srid int DEFAULT 4326          -- WGS84
+) RETURNS TABLE(ghs text, geom geometry) AS $f$
+  SELECT prefix||x, str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(prefix||x),p_translate,p_srid)
+  FROM unnest('{0,1,2,3,4,5,6,7,8,9,B,C,D,F,G,H,J,K,L,M,N,P,Q,R,S,T,U,V,W,X,Y,Z}'::text[]) t(x)
+$f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.ggeohash_GeomsFromPrefix
+  IS 'Return grid child-cell of Colombia-OSMcode. The parameter is the ggeohash the parent-cell, that will be a prefix for all child-cells.'
+;
+--SELECT libgrid_co.ggeohash_GeomsFromPrefix('HX7VGYKPW',true,9377);
 ```
 
 Trecho nginx dentro de osm.codes:
@@ -39,8 +172,9 @@ location /co/geo: {
 }
 ```
 
-java script:
+main.js:
 ```javascript
+
 var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 var osmAttrib	= '&copy; <a href="https://osm.org/copyright">OpenStreetMap contributors</a>';
 var mapboxUrl	= 'https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
