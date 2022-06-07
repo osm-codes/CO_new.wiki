@@ -1,16 +1,16 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
-Teste retorno geojson:
+## Teste retorno geojson:
 - encode: `http://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
 - grade:  `http://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `http://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: http://osm.codes/co/d/dD2
 
-Visualização com leaflet:
+## Visualização com leaflet:
 - encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
 - grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
 
 
-Criação da base de dados:
+## Criação da base de dados:
 ```sh
 pushd /var/gits/_osmc/CO_new  ; git pull ; popd
 pushd /var/gits/_a4a/pg_pubLib-v1  ; git pull ; popd
@@ -19,7 +19,7 @@ pushd /var/gits/_dg/preserv/src/
 make ini_ingest pg_db=dl20t_osmcodco
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_osmc/CO_new/src/gridLib.sql
 ```
-Postgrest:
+## Postgrest:
 
 ```
 sudo docker run --rm --net=host -p 3120:3120 \
@@ -43,7 +43,7 @@ environment:
   - PGRST_SERVER_PORT=3120
 ```
 
-SQL:
+## SQL:
 ```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
    p_geom     geometry(POINT),
@@ -201,7 +201,7 @@ COMMENT ON FUNCTION libgrid_co.ggeohash_GeomsFromPrefix
 --SELECT libgrid_co.ggeohash_GeomsFromPrefix('HX7VGYKPW',true,9377);
 ```
 
-main.js:
+## main.js:
 ```javascript
 
 var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -332,8 +332,29 @@ function onMapClick(e) {
 map.on('click', onMapClick);
 ```
 
-Trecho nginx dentro de osm.codes:
+## index.html
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<title>osmcodes CO</title>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content=""/>
+<meta name="keywords" content=""/>
+<meta name="author" content=""/>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" integrity="sha512-hoalWLoI8r4UszCkZ5kL8vayOGVae1oxXe/2A4AO6J9+580uKHDO3JdHb7NzwwzK5xr/Fs0W40kiNHxM9vyTtQ==" crossorigin="" />
+</head>
+<body>
+<section id="map"></section>
+<script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js" integrity="sha512-BB3hKbKWOc9Ez/TAwyWxNXeoV9c1v6FIeYiBieIWkpLjauysF18NzgR1MBNBXf8/KABdlkX68nAhlwcDFLGPCQ==" crossorigin=""></script>
+<script src="main.js"></script>
+</body>
+</html>
+```
 
+## nginx em osm.codes:
 ```nginx
         location ~* "/co/e/([1-9]|[1][0-9])/geo:" {
           rewrite "^/co/e/?(\d+)/?(geo:\-?\d+\.?\d*,\-?\d+\.?\d*)"
@@ -360,25 +381,4 @@ Trecho nginx dentro de osm.codes:
                 rewrite ^/co/[ex]/(\d+)$ /co/$1/ break;
                 rewrite ^/(co)/[ex]/(\d+)/(.*$)$ /co/$3 break;
         }
-```
-index.html
-```html
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<title>osmcodes CO</title>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content=""/>
-<meta name="keywords" content=""/>
-<meta name="author" content=""/>
-<link rel="stylesheet" href="style.css"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" integrity="sha512-hoalWLoI8r4UszCkZ5kL8vayOGVae1oxXe/2A4AO6J9+580uKHDO3JdHb7NzwwzK5xr/Fs0W40kiNHxM9vyTtQ==" crossorigin="" />
-</head>
-<body>
-<section id="map"></section>
-<script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js" integrity="sha512-BB3hKbKWOc9Ez/TAwyWxNXeoV9c1v6FIeYiBieIWkpLjauysF18NzgR1MBNBXf8/KABdlkX68nAhlwcDFLGPCQ==" crossorigin=""></script>
-<script src="main.js"></script>
-</body>
-</html>
 ```
