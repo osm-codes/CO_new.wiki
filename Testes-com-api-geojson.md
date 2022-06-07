@@ -1,16 +1,16 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
-## Teste retorno geojson:
+## Teste retorno geojson
 - encode: `http://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
 - grade:  `http://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `http://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: http://osm.codes/co/d/dD2
 
-## Visualização com leaflet:
+## Visualização com leaflet
 - encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
 - grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
 
 
-## Criação da base de dados:
+## Criação da base de dados
 ```sh
 pushd /var/gits/_osmc/CO_new  ; git pull ; popd
 pushd /var/gits/_a4a/pg_pubLib-v1  ; git pull ; popd
@@ -19,7 +19,7 @@ pushd /var/gits/_dg/preserv/src/
 make ini_ingest pg_db=dl20t_osmcodco
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_osmc/CO_new/src/gridLib.sql
 ```
-## Postgrest:
+## Postgrest
 
 ```
 sudo docker run --rm --net=host -p 3120:3120 \
@@ -43,7 +43,7 @@ environment:
   - PGRST_SERVER_PORT=3120
 ```
 
-## SQL:
+## SQL
 ```sql
 CREATE or replace FUNCTION libgrid_co.osmcode_encode2_ptgeom(
    p_geom     geometry(POINT),
@@ -201,7 +201,7 @@ COMMENT ON FUNCTION libgrid_co.ggeohash_GeomsFromPrefix
 --SELECT libgrid_co.ggeohash_GeomsFromPrefix('HX7VGYKPW',true,9377);
 ```
 
-## main.js:
+## main.js
 ```javascript
 
 var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -354,7 +354,7 @@ map.on('click', onMapClick);
 </html>
 ```
 
-## nginx em osm.codes:
+## nginx em osm.codes
 ```nginx
         location ~* "/co/e/([1-9]|[1][0-9])/geo:" {
           rewrite "^/co/e/?(\d+)/?(geo:\-?\d+\.?\d*,\-?\d+\.?\d*)"
