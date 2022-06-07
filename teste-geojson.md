@@ -295,19 +295,6 @@ map.on('click', onMapClick);
 Trecho nginx dentro de osm.codes:
 
 ```nginx
-        location /co/geo: {
-          rewrite "^/co/?(geo:\-?\d+\.?\d*,\-?\d+\.?\d*)"
-                  /rpc/osmcode_encode2?uri=$1
-                  break;
-          rewrite "^/co/?geo:([A-Za-z][A-Za-z0-9]+)[_\-]?([A-Za-z0-9]+)?:([^,]+)$"
-                  /rpc/resolver_geocode?code=$3&type=$1&subtype=$2
-                  break;
-          rewrite "^/co/?geo:([a-zA-Z]+)[_\-]([^,]+)$"
-                  /rpc/resolver_geocode?code=$2&type=$1&subtype=official
-                  break;
-          proxy_pass http://127.0.0.1:3120;
-        }
-
         location ~* "/co/e/([1-9]|[1][0-9])/geo:" {
           rewrite "^/co/e/?(\d+)/?(geo:\-?\d+\.?\d*,\-?\d+\.?\d*)"
                   /rpc/osmcode_encode2?uri=$2&code_size=$1&view_child=false
@@ -328,7 +315,6 @@ Trecho nginx dentro de osm.codes:
                   break;
           proxy_pass http://127.0.0.1:3120;
         }
-
 
         location ~* "^/co/[ex]/([1-9]|[1][0-9])" {
                 rewrite ^/co/[ex]/(\d+)$ /co/$1/ break;
