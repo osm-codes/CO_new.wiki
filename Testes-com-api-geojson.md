@@ -72,10 +72,19 @@ SELECT
                             )
                         )::jsonb 
                     ELSE (
-                        SELECT jsonb_agg(
+                        SELECT ST_AsGeoJSONb(
+                        str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),
+                        6,0,null,
+                        jsonb_build_object(
+                            'code', gid_code,
+                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true),
+                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true))
+                            )
+                        )::jsonb || jsonb_agg(
                             ST_AsGeoJSONb(geom,6,0,null,
                                 jsonb_build_object(
-                                    'code', ghs,
+                                    'code', substr(ghs,length(gid_code)+1,length(ghs)) ,
+                                    'prefix', gid_code,
                                     'area', ST_Area(geom,true),
                                     'side', SQRT(ST_Area(geom,true))
                                     )
@@ -111,10 +120,20 @@ SELECT
                                 )
                             )::jsonb 
                     ELSE (
-                        SELECT jsonb_agg(
+                        SELECT ST_AsGeoJSONb(
+                        str_ggeohash_draw_cell_bybox(
+                            (jsonb_array_to_floats(j->'box')),true,9377),
+                            6,0,null,
+                            jsonb_build_object(
+                                'code', gid_code||(j->>'code'),
+                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true),
+                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true))
+                                )
+                            )::jsonb || jsonb_agg(
                             ST_AsGeoJSONb(geom,6,0,null,
                                 jsonb_build_object(
-                                    'code', ghs,
+                                    'code', substr(ghs,length(gid_code||(j->>'code'))+1,length(ghs)) ,
+                                    'prefix', gid_code||(j->>'code'),
                                     'area', ST_Area(geom,true),
                                     'side', SQRT(ST_Area(geom,true))
                                     )
