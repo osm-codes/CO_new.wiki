@@ -253,7 +253,7 @@ CREATE or replace FUNCTION libgrid_co.isolabel_geojson(
             )
         )
     FROM ingest.vw01full_jurisdiction_geom g
-    WHERE g.isolabel_ext = p_isolabel_ext AND jurisd_base_id = 170
+    WHERE lower(g.isolabel_ext) = lower(p_isolabel_ext) AND jurisd_base_id = 170
 $f$ LANGUAGE SQL IMMUTABLE;
 COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
   IS 'Return geojson of jurisdiction.'
@@ -264,7 +264,6 @@ COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
 
 ## main.js
 ```javascript
-
 var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 var osmAttrib	= '&copy; <a href="https://osm.org/copyright">OpenStreetMap contributors</a>';
 var mapboxUrl	= 'https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
@@ -413,15 +412,8 @@ if (regex.test(string)) {
         this.label.for= 'dig';
         this.label.innerHTML= 'Encode: ';
 
-        L.DomEvent.disableScrollPropagation(this.label);
-        L.DomEvent.disableClickPropagation(this.label);
-        L.DomEvent.disableScrollPropagation(this.label2);
-        L.DomEvent.disableClickPropagation(this.label2);
-
-        L.DomEvent.disableScrollPropagation(this.checkbox);
-        L.DomEvent.disableClickPropagation(this.checkbox);
-        L.DomEvent.disableScrollPropagation(this.select);
-        L.DomEvent.disableClickPropagation(this.select);
+        L.DomEvent.disableScrollPropagation(this.container);
+        L.DomEvent.disableClickPropagation(this.container);
 
         return this.container;
     };
@@ -454,29 +446,57 @@ if (regex.test(string)) {
         return this.container;
     };
     search2.addTo(map);
+
+    var clear = L.control({position: 'topleft'});
+    clear.onAdd = function (map) {
+        this.container = L.DomUtil.create('div');
+        this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
+
+        this.button.type = 'button';
+        this.button.innerHTML= "Clear all";
+        
+        L.DomEvent.disableScrollPropagation(this.button);
+        L.DomEvent.disableClickPropagation(this.button);
+        
+        L.DomEvent.on(this.button, 'click', function(e){code.clearLayers(); all_codes.clearLayers();}, this.container);
+            
+        return this.container;
+    };
+    clear.addTo(map);
 }
 
 function onEachFeature(feature,layer)
 {
-    var popupContent1 = "";
+    var popupContent = "";
+    popupContent += "Code: " + feature.properties.code + "<br>";
+    popupContent += "Area: " + feature.properties.area + "<br>";
+    popupContent += "Side: " + feature.properties.side + "<br>";
 
-    popupContent1 += "Code: " + feature.properties.code + "<br>";
-    popupContent1 += "Area: " + feature.properties.area + "<br>";
-    popupContent1 += "Side: " + feature.properties.side + "<br>";
-
-    layer.bindPopup(popupContent1);
+    layer.bindPopup(popupContent);
     layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
 }
 
 function onEachFeature2(feature,layer)
 {
-    var popupContent1 = "";
+    var popupContent = "";
+    popupContent += "osm_id: " + feature.properties.osm_id + "<br>";
+    popupContent += "jurisd_base_id: " + feature.properties.jurisd_base_id + "<br>";
+    popupContent += "jurisd_local_id: " + feature.properties.jurisd_local_id + "<br>";
+    popupContent += "parent_id: " + feature.properties.parent_id + "<br>";
+    popupContent += "admin_level: " + feature.properties.admin_level + "<br>";
+    popupContent += "name: " + feature.properties.name + "<br>";
+    popupContent += "parent_abbrev: " + feature.properties.parent_abbrev + "<br>";
+    popupContent += "abbrev: " + feature.properties.abbrev + "<br>";
+    popupContent += "wikidata_id: " + feature.properties.wikidata_id + "<br>";
+    popupContent += "lexlabel: " + feature.properties.lexlabel + "<br>";
+    popupContent += "isolabel_ext: " + feature.properties.isolabel_ext + "<br>";
+    popupContent += "lex_urn: " + feature.properties.lex_urn + "<br>";
+    popupContent += "name_en: " + feature.properties.name_en + "<br>";
+    popupContent += "isolevel: " + feature.properties.isolevel + "<br>";
+    popupContent += "area: " + feature.properties.area + "<br>";
+    popupContent += "jurisd_base_id: " + feature.properties.jurisd_base_id + "<br>";
 
-    popupContent1 += "Code: " + feature.properties.code + "<br>";
-    popupContent1 += "Area: " + feature.properties.area + "<br>";
-    popupContent1 += "Side: " + feature.properties.side + "<br>";
-
-    layer.bindPopup(popupContent1);
+    layer.bindPopup(popupContent);
 }
 
 function style(feature)
