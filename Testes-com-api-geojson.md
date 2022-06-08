@@ -10,7 +10,7 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 - encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
 - grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
 - decode: `http://osm.codes/co/a/`, p. ex.: http://osm.codes/co/a/ + digitar código na caixa de decode (p. ex.: D).
-- jurisdição: http://osm.codes/co/a/ + digitar código na caixa de jurisdição (p. ex.: CO-CUN-CarmenCarupa)
+- jurisdição: `http://osm.codes/co/a/`, p. ex.: http://osm.codes/co/a/ + digitar código na caixa de jurisdição (p. ex.: CO-CUN-CarmenCarupa)
 
 ## Criação da base de dados
 ```sh
