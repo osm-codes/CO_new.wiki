@@ -264,7 +264,7 @@ COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
 
 ## main.js
 ```javascript
-var osmUrl		= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+var osmUrl	= 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 var osmAttrib	= '&copy; <a href="https://osm.org/copyright">OpenStreetMap contributors</a>';
 var mapboxUrl	= 'https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw';
 var mapboxAttr	= 'Tiles from <a href="https://www.mapbox.com">Mapbox</a>.';
@@ -367,13 +367,10 @@ searchDecode.onAdd = function (map) {
 var precision = L.control({position: 'topleft'});
 precision.onAdd = function (map) {
     this.container = L.DomUtil.create('div');
-    
     this.search    = L.DomUtil.create('input', '', this.container);
     this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
-
     this.label     = L.DomUtil.create('label', '', this.container);
     this.select    = L.DomUtil.create('select', '', this.container);
-    
     this.label2    = L.DomUtil.create('label', '', this.container);
     this.checkbox  = L.DomUtil.create('input', '', this.container);
 
@@ -389,11 +386,6 @@ precision.onAdd = function (map) {
 
     this.button.type = 'button';
     this.button.innerHTML= "Encode";
-    
-    L.DomEvent.disableScrollPropagation(this.button);
-    L.DomEvent.disableClickPropagation(this.button);
-    L.DomEvent.disableScrollPropagation(this.search);
-    L.DomEvent.disableClickPropagation(this.search);
     
     L.DomEvent.on(this.button, 'click', search_encode, this.container);
     L.DomEvent.on(this.search, 'keyup', search_encode_enter, this.container);
@@ -556,10 +548,12 @@ function load_geojson(uri,style,onEachFeature) {
     .then(response => {return response.json()})
     .then(data =>
     {
-        L.geoJSON(data.features,{
+        var geojson = L.geoJSON(data.features,{
             style: style,
             onEachFeature: onEachFeature,
         }).addTo(code);
+
+	map.fitBounds(geojson.getBounds());
 
         L.geoJSON(data.features,{
             style: style,
@@ -589,6 +583,7 @@ function onMapClick(e) {
 }
 
 map.on('click', onMapClick);
+
 ```
 
 ## index.html
