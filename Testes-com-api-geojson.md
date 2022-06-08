@@ -317,7 +317,7 @@ if (regex.test(string)) {
 
 	digits.onAdd = function (map) {
 		this.container = L.DomUtil.create('div');
-        this.container.innerHTML = '<label for="dig">Encode: </label><select name="dig" id="digits_size"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option></select>';
+        this.container.innerHTML = '<label for="dig">Encode: </label><select name="dig" id="digits_size"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option></select> <label for="grid">with child cells: </label><input type="checkbox" id="grid" name="grid" value="1">';
 
         L.DomEvent.disableClickPropagation(this.container);
         L.DomEvent.on(this.container, 'contextmenu', function (ev) {L.DomEvent.stopPropagation(ev);});
@@ -326,20 +326,6 @@ if (regex.test(string)) {
 	};
 
 	digits.addTo(map);
-
-	var grid = L.control({position: 'topleft'});
-
-	grid.onAdd = function (map) {
-		this.container = L.DomUtil.create('div');
-        this.container.innerHTML = '<label for="grid">View grid: </label><input type="checkbox" id="grid" name="grid" value="1">';
-
-        L.DomEvent.disableClickPropagation(this.container);
-        L.DomEvent.on(this.container, 'contextmenu', function (ev) {L.DomEvent.stopPropagation(ev);});
-        L.DomEvent.disableScrollPropagation(this.container);
-		return this.container;
-	};
-
-	grid.addTo(map);
 }
 
 function onEachFeature(feature,layer)
