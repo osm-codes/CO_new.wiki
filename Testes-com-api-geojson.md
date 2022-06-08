@@ -4,6 +4,7 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 - encode: `http://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
 - grade:  `http://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `http://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: http://osm.codes/co/d/dD2
+- jurisdição: `http://osm.codes/co/i/<isolabel_ext>`, p. ex.: http://osm.codes/co/i/CO-CUN-CarmenCarupa
 
 ## Visualização com leaflet
 - encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
@@ -218,6 +219,46 @@ COMMENT ON FUNCTION libgrid_co.ggeohash_GeomsFromPrefix
   IS 'Return grid child-cell of Colombia-OSMcode. The parameter is the ggeohash the parent-cell, that will be a prefix for all child-cells.'
 ;
 --SELECT libgrid_co.ggeohash_GeomsFromPrefix('HX7VGYKPW',true,9377);
+
+CREATE or replace FUNCTION libgrid_co.isolabel_geojson(
+   p_isolabel_ext text
+) RETURNS jsonb AS $f$
+    SELECT jsonb_build_object(
+        'type', 'FeatureCollection',
+        'features',
+            (
+                ST_AsGeoJSONb(
+                    geom,
+                    6,0,null,
+                    jsonb_build_object(
+                        'osm_id', osm_id,
+                        'jurisd_base_id', jurisd_base_id,
+                        'jurisd_local_id', jurisd_local_id,
+                        'parent_id', parent_id,
+                        'admin_level', admin_level,
+                        'name', name,
+                        'parent_abbrev', parent_abbrev,
+                        'abbrev', abbrev,
+                        'wikidata_id', wikidata_id,
+                        'lexlabel', lexlabel,
+                        'isolabel_ext', isolabel_ext,
+                        'lex_urn', lex_urn,
+                        'name_en', name_en,
+                        'isolevel', isolevel,
+                        'area', ST_Area(geom,true),
+                        'jurisd_base_id', jurisd_base_id
+                        )
+                    )::jsonb 
+            )
+        )
+    FROM ingest.vw01full_jurisdiction_geom g
+    WHERE g.isolabel_ext = p_isolabel_ext AND jurisd_base_id = 170
+$f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
+  IS 'Return geojson of jurisdiction.'
+;
+--SELECT libgrid_co.isolabel_geojson('CO');
+
 ```
 
 ## main.js
@@ -432,5 +473,11 @@ map.on('click', onMapClick);
 
         location ~* "^/co/[ex]/([1-9]|[1][0-9])" {
                 rewrite ^/co/[ex]/(\d+)/(.*)$ /co/$2 break;
+        }
+        location ~* "^/co/i/([A-Za-z][A-Za-z])[\-]?([A-Za-z0-9]+)?[\-]?([A-Za-z0-9]+)?$" {
+          rewrite "^/co/i/(([A-Za-z][A-Za-z])[\-]?([A-Za-z0-9]+)?[\-]?([A-Za-z0-9]+)?)$"
+                  /rpc/isolabel_geojson?p_isolabel_ext=$1
+                  break;
+          proxy_pass http://127.0.0.1:3120;
         }
 ```
