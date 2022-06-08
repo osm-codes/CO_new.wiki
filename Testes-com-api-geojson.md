@@ -397,7 +397,6 @@ map.on('click', onMapClick);
         }
 
         location ~* "^/co/[ex]/([1-9]|[1][0-9])" {
-                rewrite ^/co/[ex]/(\d+)$ /co/$1/ break;
-                rewrite ^/(co)/[ex]/(\d+)/(.*$)$ /co/$3 break;
+                rewrite ^/co/[ex]/(\d+)/(.*)$ /co/$2 break;
         }
 ```
