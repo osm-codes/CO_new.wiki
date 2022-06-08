@@ -196,10 +196,10 @@ CREATE or replace FUNCTION libgrid_co.decode_geojson(
 ) RETURNS jsonb AS $f$
   SELECT  jsonb_build_object(
     'type' , 'FeatureCollection',
-    'features', ARRAY[ ST_AsGeoJSONb(geom,6,0,null,jsonb_build_object('code', upper(p_code), 'area', ST_Area(geom,true),
+    'features', ARRAY[ ST_AsGeoJSONb(ST_Transform(geom,4326),6,0,null,jsonb_build_object('code', upper(p_code), 'area', ST_Area(geom,true),
     'side', SQRT(ST_Area(geom,true))    
     ))::jsonb ]  )
-    FROM (SELECT str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(upper(p_code)),true,9377)) t(geom)
+    FROM (SELECT str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(upper(p_code)),false,9377)) t(geom)
 $f$ LANGUAGE SQL IMMUTABLE;
 COMMENT ON FUNCTION libgrid_co.decode_geojson(text)
   IS 'Decodes Colombia-OSMcode.'
