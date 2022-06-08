@@ -311,9 +311,120 @@ var LeafIcon = L.Icon.extend({
 
 var userIcon = new LeafIcon({iconUrl: 'images/user-marker.svg'});
 
-var zoom      = L.control.zoom({position:'topleft'});
-var layers    = L.control.layers(baseLayers, overlays,{position:'topright'});
-var escala    = L.control.scale({position:'bottomright',imperial: false});
+var zoom   = L.control.zoom({position:'topleft'});
+var layers = L.control.layers(baseLayers, overlays,{position:'topright'});
+var escala = L.control.scale({position:'bottomright',imperial: false});
+
+var searchJurisdiction = L.control({position: 'topleft'});
+searchJurisdiction.onAdd = function (map) {
+    this.container = L.DomUtil.create('div');
+    this.label     = L.DomUtil.create('label', '', this.container);
+    this.search    = L.DomUtil.create('input', '', this.container);
+    this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
+    
+    this.search.type = 'text';
+    this.search.placeholder = 'e.g.: CO-CUN-CarmenCarupa';
+    this.search.id = 'textsearchjurisdiction';
+
+    this.button.type = 'button';
+    this.button.innerHTML= "Jurisdiction";
+    
+    L.DomEvent.disableScrollPropagation(this.button);
+    L.DomEvent.disableClickPropagation(this.button);
+    L.DomEvent.disableScrollPropagation(this.search);
+    L.DomEvent.disableClickPropagation(this.search);
+    
+    L.DomEvent.on(this.button, 'click', search_decode2, this.container);
+    L.DomEvent.on(this.search, 'keyup', search_decode_enter2, this.container);
+        
+    return this.container;
+};
+
+var searchDecode = L.control({position: 'topleft'});
+searchDecode.onAdd = function (map) {
+    this.container = L.DomUtil.create('div');
+    this.search    = L.DomUtil.create('input', '', this.container);
+    this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
+    
+    this.search.type = 'text';
+    this.search.placeholder = 'geocode, e.g.: 3D5';
+    this.search.id = 'textsearchbar';
+
+    this.button.type = 'button';
+    this.button.innerHTML= "Decode";
+    
+    L.DomEvent.disableScrollPropagation(this.button);
+    L.DomEvent.disableClickPropagation(this.button);
+    L.DomEvent.disableScrollPropagation(this.search);
+    L.DomEvent.disableClickPropagation(this.search);
+    
+    L.DomEvent.on(this.button, 'click', search_decode, this.container);
+    L.DomEvent.on(this.search, 'keyup', search_decode_enter, this.container);
+    
+    return this.container;
+};
+
+var precision = L.control({position: 'topleft'});
+precision.onAdd = function (map) {
+    this.container = L.DomUtil.create('div');
+    
+    this.search    = L.DomUtil.create('input', '', this.container);
+    this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
+
+    this.label     = L.DomUtil.create('label', '', this.container);
+    this.select    = L.DomUtil.create('select', '', this.container);
+    
+    this.label2    = L.DomUtil.create('label', '', this.container);
+    this.checkbox  = L.DomUtil.create('input', '', this.container);
+
+    this.label2.for= 'grid';
+    this.label2.innerHTML= ' view child cells: ';
+    this.checkbox.id = 'grid';
+    this.checkbox.type = 'checkbox';
+    this.checkbox.value = 1;
+    
+    this.search.type = 'text';
+    this.search.placeholder = 'lat,lng, e.g.: 3.461,-76.577';
+    this.search.id = 'latlngtextbar';
+
+    this.button.type = 'button';
+    this.button.innerHTML= "Encode";
+    
+    L.DomEvent.disableScrollPropagation(this.button);
+    L.DomEvent.disableClickPropagation(this.button);
+    L.DomEvent.disableScrollPropagation(this.search);
+    L.DomEvent.disableClickPropagation(this.search);
+    
+    L.DomEvent.on(this.button, 'click', search_encode, this.container);
+    L.DomEvent.on(this.search, 'keyup', search_encode_enter, this.container);
+
+    this.select.id = 'digits_size';
+    this.select.name = 'dig';
+    this.select.innerHTML = '<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option>';
+    this.label.for= 'dig';
+    this.label.innerHTML= 'Precision: ';
+
+    L.DomEvent.disableScrollPropagation(this.container);
+    L.DomEvent.disableClickPropagation(this.container);
+
+    return this.container;
+};
+
+var clear = L.control({position: 'topleft'});
+clear.onAdd = function (map) {
+    this.container = L.DomUtil.create('div');
+    this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
+
+    this.button.type = 'button';
+    this.button.innerHTML= "Clear all";
+    
+    L.DomEvent.disableScrollPropagation(this.button);
+    L.DomEvent.disableClickPropagation(this.button);
+    
+    L.DomEvent.on(this.button, 'click', function(e){code.clearLayers(); all_codes.clearLayers();}, this.container);
+        
+    return this.container;
+};
 
 layers.addTo(map);
 escala.addTo(map);
@@ -346,6 +457,25 @@ function search_decode2(data)
     }
 }
 
+function search_encode(data)
+{
+    let input = document.getElementById('latlngtextbar').value
+
+    if(input !== null && input !== '')
+    {
+        let dig = document.getElementById('digits_size').value
+        let grid = document.getElementById('grid')
+        var uri = "http://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + input
+
+        var popupContent = "latlng: " + input;
+        console.log(popupContent);
+        code.clearLayers();
+        L.marker(input.split(','),{icon: userIcon}).addTo(code).bindPopup(popupContent);
+        load_geojson(uri,style,onEachFeature)
+        document.getElementById('latlngtextbar').value = '';
+    }
+}
+
 function search_decode_enter(data)
 {
     if(data.keyCode === 13)
@@ -361,107 +491,19 @@ function search_decode_enter2(data)
         search_decode2(data);
     }
 }
- 
+
+function search_encode_enter(data)
+{
+    if(data.keyCode === 13)
+    {
+        search_encode(data);
+    }
+}
+
 if (regex.test(string)) {
-    var search = L.control({position: 'topleft'});
-    search.onAdd = function (map) {
-        this.container = L.DomUtil.create('div');
-        this.label     = L.DomUtil.create('label', '', this.container);
-        this.search    = L.DomUtil.create('input', '', this.container);
-        this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
-        
-        this.search.type = 'text';
-        this.search.placeholder = 'geocode, e.g.: 3D5';
-        this.search.id = 'textsearchbar';
-
-        this.button.type = 'button';
-        this.button.innerHTML= "Decode";
-        
-        L.DomEvent.disableScrollPropagation(this.button);
-        L.DomEvent.disableClickPropagation(this.button);
-        L.DomEvent.disableScrollPropagation(this.search);
-        L.DomEvent.disableClickPropagation(this.search);
-        
-        L.DomEvent.on(this.button, 'click', search_decode, this.container);
-        L.DomEvent.on(this.search, 'keyup', search_decode_enter, this.container);
-        
-        this.button.setAttribute( "urlApi", "http://osm.codes/co/d/" );
-
-        return this.container;
-    };
-    search.addTo(map);
-
-    var digits = L.control({position: 'topleft'});
-    digits.onAdd = function (map) {
-        this.container = L.DomUtil.create('div');
-        this.label     = L.DomUtil.create('label', '', this.container);
-        this.select    = L.DomUtil.create('select', '', this.container);
-        
-        this.label2    = L.DomUtil.create('label', '', this.container);
-        this.checkbox  = L.DomUtil.create('input', '', this.container);
-        
-        this.label2.for= 'grid';
-        this.label2.innerHTML= ' with child cells: ';
-        this.checkbox.id = 'grid';
-        this.checkbox.type = 'checkbox';
-        this.checkbox.value = 1;
-        
-        this.select.id = 'digits_size';
-        this.select.name = 'dig';
-        this.select.innerHTML = '<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option>';
-        this.label.for= 'dig';
-        this.label.innerHTML= 'Encode: ';
-
-        L.DomEvent.disableScrollPropagation(this.container);
-        L.DomEvent.disableClickPropagation(this.container);
-
-        return this.container;
-    };
-
-	digits.addTo(map);
-
-    var search2 = L.control({position: 'topleft'});
-    search2.onAdd = function (map) {
-        this.container = L.DomUtil.create('div');
-        this.label     = L.DomUtil.create('label', '', this.container);
-        this.search    = L.DomUtil.create('input', '', this.container);
-        this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
-        
-        this.search.type = 'text';
-        this.search.placeholder = 'e.g.: CO-CUN-CarmenCarupa';
-        this.search.id = 'textsearchjurisdiction';
-
-        this.button.type = 'button';
-        this.button.innerHTML= "Jurisdiction";
-        
-        L.DomEvent.disableScrollPropagation(this.button);
-        L.DomEvent.disableClickPropagation(this.button);
-        L.DomEvent.disableScrollPropagation(this.search);
-        L.DomEvent.disableClickPropagation(this.search);
-        
-        L.DomEvent.on(this.button, 'click', search_decode2, this.container);
-        L.DomEvent.on(this.search, 'keyup', search_decode_enter2, this.container);
-        
-            
-        return this.container;
-    };
-    search2.addTo(map);
-
-    var clear = L.control({position: 'topleft'});
-    clear.onAdd = function (map) {
-        this.container = L.DomUtil.create('div');
-        this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
-
-        this.button.type = 'button';
-        this.button.innerHTML= "Clear all";
-        
-        L.DomEvent.disableScrollPropagation(this.button);
-        L.DomEvent.disableClickPropagation(this.button);
-        
-        L.DomEvent.on(this.button, 'click', function(e){code.clearLayers(); all_codes.clearLayers();}, this.container);
-            
-        return this.container;
-    };
+    searchJurisdiction.addTo(map);
+    searchDecode.addTo(map);
+    precision.addTo(map);
     clear.addTo(map);
 }
 
@@ -547,7 +589,6 @@ function onMapClick(e) {
 }
 
 map.on('click', onMapClick);
-
 ```
 
 ## index.html
