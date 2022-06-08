@@ -8,7 +8,7 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 ## Visualização com leaflet
 - encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
 - grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
-
+- decode: `http://osm.codes/co/a/`, p. ex.: http://osm.codes/co/a/ + digititar coódigo na caixa de decode.
 
 ## Criação da base de dados
 ```sh
