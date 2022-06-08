@@ -67,8 +67,8 @@ SELECT
                         6,0,null,
                         jsonb_build_object(
                             'code', gid_code,
-                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true),
-                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true))
+                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),false,9377)),
+                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),false,9377)))
                             )
                         )::jsonb 
                     ELSE (
@@ -77,18 +77,18 @@ SELECT
                         6,0,null,
                         jsonb_build_object(
                             'code', gid_code,
-                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true),
-                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),true,9377),true))
+                            'area', ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),false,9377)),
+                            'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((t2.bbox),false,9377)))
                             )
                         )::jsonb || jsonb_agg(
-                            ST_AsGeoJSONb(geom,6,0,null,
+                            ST_AsGeoJSONb(ST_Transform(geom,4326),6,0,null,
                                 jsonb_build_object(
                                     'code', substr(ghs,length(gid_code)+1,length(ghs)) ,
                                     'prefix', gid_code,
-                                    'area', ST_Area(geom,true),
-                                    'side', SQRT(ST_Area(geom,true))
+                                    'area', ST_Area(geom),
+                                    'side', SQRT(ST_Area(geom))
                                     )
-                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code,true,9377)
+                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code,false,9377)
                         )
                     END
                 )
@@ -115,8 +115,8 @@ SELECT
                             6,0,null,
                             jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
-                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true),
-                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true))
+                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
+                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
                                 )
                             )::jsonb 
                     ELSE (
@@ -126,18 +126,18 @@ SELECT
                             6,0,null,
                             jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
-                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true),
-                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),true,9377),true))
+                                'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
+                                'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
                                 )
                             )::jsonb || jsonb_agg(
-                            ST_AsGeoJSONb(geom,6,0,null,
+                            ST_AsGeoJSONb(ST_Transform(geom,4326),6,0,null,
                                 jsonb_build_object(
                                     'code', substr(ghs,length(gid_code||(j->>'code'))+1,length(ghs)) ,
                                     'prefix', gid_code||(j->>'code'),
-                                    'area', ST_Area(geom,true),
-                                    'side', SQRT(ST_Area(geom,true))
+                                    'area', ST_Area(geom),
+                                    'side', SQRT(ST_Area(geom))
                                     )
-                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code||(j->>'code'),true,9377)
+                                )::jsonb ) AS gj FROM libgrid_co.ggeohash_GeomsFromPrefix(gid_code||(j->>'code'),false,9377)
                         )
                     END
                 )
