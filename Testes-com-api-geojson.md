@@ -330,7 +330,6 @@ function search_decode(data)
     if(input !== null && input !== '')
     {
         code.clearLayers();
-        console.log(data);
         load_geojson("http://osm.codes/co/d/" + input.toUpperCase(),style,onEachFeature);
         document.getElementById('textsearchbar').value = '';
     }
@@ -343,7 +342,6 @@ function search_decode2(data)
     if(input !== null && input !== '')
     {
         code.clearLayers();
-        console.log(data);
         load_geojson("http://osm.codes/co/i/" + input,style2,onEachFeature2);
         document.getElementById('textsearchjurisdiction').value = '';
     }
