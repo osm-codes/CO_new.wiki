@@ -278,74 +278,89 @@ layers.addTo(map);
 escala.addTo(map);
 zoom.addTo(map);
 
-var path = window.location.pathname.replace(/\/+$/,'');
+const string = window.location.pathname
+const regex = /\/co\/a\//
 
-function onMapClick(e) {
-    fetch( path + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng'] )
+function search_decode(data)
+{
+    let input = document.getElementById('textsearchbar').value
+    document.getElementById('textsearchbar').value = ''
+    
+    if(input !== null && input !== '')
+    {
+        code.clearLayers();
+        load_geojson("http://osm.codes/co/d/" + input.toUpperCase())
+    }
+}
+ 
+if (regex.test(string)) {
+	var search = L.control({position: 'topleft'});
+
+	search.onAdd = function (map) {
+		this.container = L.DomUtil.create('div');
+        this.container.id = 'search';
+//         this.container.title = this.options.title;
+//         this.container.className = this.options.classes;
+        this.container.innerHTML = '<input type="text" id="textsearchbar" placeholder="geohash"><button class="btn" type="button">Decode</button>';
+
+        L.DomEvent.disableClickPropagation(this.container);
+        L.DomEvent.on(this.container, 'contextmenu', function (ev) {L.DomEvent.stopPropagation(ev);});
+        L.DomEvent.disableScrollPropagation(this.container);
+        L.DomEvent.on(this.container, 'click', search_decode, this.container);
+        
+		return this.container;
+	};
+
+	search.addTo(map);
+}
+
+function onEachFeature(feature,layer)
+{
+    var popupContent1 = "";
+
+    popupContent1 += "Code: " + feature.properties.code + "<br>";
+    popupContent1 += "Area: " + feature.properties.area + "<br>";
+    popupContent1 += "Side: " + feature.properties.side + "<br>";
+
+    layer.bindPopup(popupContent1);
+    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
+}
+
+function style(feature)
+{
+    return {color: 'black', fillColor: 'black', fillOpacity: 0.1, dashArray: '1',};               
+}
+
+function load_geojson(uri) {
+    fetch( uri )
     .then(response => {return response.json()})
     .then(data =>
     {
-        //console.log(data);
-        code.clearLayers();
+        L.geoJSON(data.features,{
+            style: style,
+            onEachFeature: onEachFeature,
+        }).addTo(code);
+
+        L.geoJSON(data.features,{
+            style: style,
+            onEachFeature: onEachFeature
+        }).addTo(all_codes);
+    })
+    .catch(err => {})
+}
+
+function onMapClick(e) {
+    if (!regex.test(string)) {
+        var path = window.location.pathname.replace(/\/+$/,'');
         
+        var uri = path + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
+
         var popupContent = "latlng: " + e.latlng['lat'] + "," + e.latlng['lng'];
-        //popupContent += "<br>bbox: " + JSON.stringify(data.box);
-        
-        //L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent).openPopup();
-	L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent);
+        code.clearLayers();
+        L.marker(e.latlng,{icon: userIcon}).addTo(code).bindPopup(popupContent);
 
-        L.geoJSON(data.features,{
-            style:
-                function(feature)
-                {
-                    return {color: 'black', fillColor: 'black', fillOpacity: 0.1, dashArray: '1',};
-                },
-            onEachFeature:
-                function onEachFeature(feature,layer)
-                {
-                    var popupContent1 = "";
-
-                    popupContent1 += "Code: " + feature.properties.code + "<br>";
-		    popupContent1 += "Area: " + feature.properties.area + "<br>";
-		    popupContent1 += "Side: " + feature.properties.side + "<br>";
-
-                    layer.bindPopup(popupContent1);
-		    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
-                },
-//             pointToLayer:
-//                 function(feature,latlng)
-//                 {
-//                 },
-//             filter:
-//                 function(feature,layer)
-//                 {
-//                 }
-	}).addTo(code);
-
-        L.geoJSON(data.features,{
-            style:
-                function(feature)
-                {
-                    
-			return {color: 'black', fillColor: 'black', fillOpacity: 0.1, dashArray: '1',};               
-		},
-            onEachFeature:
-                function onEachFeature(feature,layer)
-                {
-                    var popupContent1 = "";
-
-                    popupContent1 += "Code: " + feature.properties.code + "<br>";
-		    popupContent1 += "Area: " + feature.properties.area + "<br>";
-		    popupContent1 += "Side: " + feature.properties.side + "<br>";
-
-                    layer.bindPopup(popupContent1);
-		    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
-                }
-	}).addTo(all_codes);
-    })
-    .catch(err =>
-    {
-    })
+        load_geojson(uri)
+    }
 }
 
 map.on('click', onMapClick);
