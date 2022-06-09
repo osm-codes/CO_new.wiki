@@ -4,7 +4,7 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 - encode: `https://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
 - grade:  `https://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `https://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: https://osm.codes/co/d/dD2
-- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-CUN-Medellin
+- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-ANT-Medellin
 
 ## Visualização com leaflet
 - encode: p. ex.: https://osm.codes/co + clique na área da Colômbia ou digitar lat,lng na caixa de encode;
