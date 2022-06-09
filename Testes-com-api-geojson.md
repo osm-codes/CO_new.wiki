@@ -7,7 +7,7 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 - jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-ANT-Medellin
 
 ## Visualização com leaflet
-- encode: p. ex.: https://osm.codes/co + clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select);
+- encode: p. ex.: https://osm.codes/co + clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select. Células filhas são retornadas se checkbox estiver marcado);
 - grade:  p. ex.: https://osm.codes/co + marcar checkbox + clicar na área da Colômbia (precisão pode ser variada no select);
 - decode: p. ex.: https://osm.codes/co + digitar código na caixa de decode (p. ex.: D);
 - jurisdição: p. ex.: https://osm.codes/co + digitar código na caixa de jurisdição (p. ex.: CO-ANT-Medellin)
