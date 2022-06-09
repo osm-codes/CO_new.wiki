@@ -1,16 +1,16 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
 ## Teste retorno geojson
-- encode: `http://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
-- grade:  `http://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: http://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
-- decode: `http://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: http://osm.codes/co/d/dD2
-- jurisdição: `http://osm.codes/co/i/<isolabel_ext>`, p. ex.: http://osm.codes/co/i/CO-CUN-CarmenCarupa
+- encode: `https://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
+- grade:  `https://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
+- decode: `https://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: https://osm.codes/co/d/dD2
+- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-CUN-CarmenCarupa
 
 ## Visualização com leaflet
-- encode: `http://osm.codes/co/e/\d+/`, p. ex.: http://osm.codes/co/e/1/ + clique na área da Colômbia.
-- grade:  `http://osm.codes/co/x/\d+/`, p. ex.: http://osm.codes/co/x/3/ + clique na área da Colômbia.
-- decode: `http://osm.codes/co/a/`, p. ex.: http://osm.codes/co/a/ + digitar código na caixa de decode (p. ex.: D).
-- jurisdição: `http://osm.codes/co/a/`, p. ex.: http://osm.codes/co/a/ + digitar código na caixa de jurisdição (p. ex.: CO-CUN-CarmenCarupa)
+- encode: `https://osm.codes/co/e/\d+/`, p. ex.: https://osm.codes/co/e/1/ + clique na área da Colômbia.
+- grade:  `https://osm.codes/co/x/\d+/`, p. ex.: https://osm.codes/co/x/3/ + clique na área da Colômbia.
+- decode: `https://osm.codes/co/a/`, p. ex.: https://osm.codes/co/a/ + digitar código na caixa de decode (p. ex.: D).
+- jurisdição: `https://osm.codes/co/a/`, p. ex.: https://osm.codes/co/a/ + digitar código na caixa de jurisdição (p. ex.: CO-CUN-CarmenCarupa)
 
 ## Criação da base de dados
 ```sh
@@ -432,7 +432,7 @@ function search_decode(data)
     if(input !== null && input !== '')
     {
         code.clearLayers();
-        load_geojson("http://osm.codes/co/d/" + input.toUpperCase(),style,onEachFeature);
+        load_geojson("https://osm.codes/co/d/" + input.toUpperCase(),style,onEachFeature);
         document.getElementById('textsearchbar').value = '';
     }
 }
@@ -444,7 +444,7 @@ function search_decode2(data)
     if(input !== null && input !== '')
     {
         code.clearLayers();
-        load_geojson("http://osm.codes/co/i/" + input,style2,onEachFeature2);
+        load_geojson("https://osm.codes/co/i/" + input,style2,onEachFeature2);
         document.getElementById('textsearchjurisdiction').value = '';
     }
 }
@@ -457,7 +457,7 @@ function search_encode(data)
     {
         let dig = document.getElementById('digits_size').value
         let grid = document.getElementById('grid')
-        var uri = "http://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + input
+        var uri = "https://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + input
 
         var popupContent = "latlng: " + input;
         console.log(popupContent);
@@ -572,7 +572,7 @@ function onMapClick(e) {
     {
         let dig = document.getElementById('digits_size').value
         let grid = document.getElementById('grid')
-        var uri = "http://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
+        var uri = "https://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
     }
 
     var popupContent = "latlng: " + e.latlng['lat'] + "," + e.latlng['lng'];
@@ -583,7 +583,6 @@ function onMapClick(e) {
 }
 
 map.on('click', onMapClick);
-
 ```
 
 ## index.html
