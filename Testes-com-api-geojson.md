@@ -294,12 +294,13 @@ var overlays = {
 };
 
 var map = L.map('map',{
-    center: [3.513421,-72.399902],
+    center: [3.51,-72.39],
     zoom:   6,
     zoomControl: false,
     renderer: L.svg(),
     layers: [grayscale, code]
 });
+map.attributionControl.setPrefix(false);
 
 var LeafIcon = L.Icon.extend({
     options: {
