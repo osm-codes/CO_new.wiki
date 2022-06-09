@@ -4,13 +4,13 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 - encode: `https://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
 - grade:  `https://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `https://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: https://osm.codes/co/d/dD2
-- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-CUN-CarmenCarupa
+- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-CUN-Medellin
 
 ## Visualização com leaflet
-- encode: `https://osm.codes/co/e/\d+/`, p. ex.: https://osm.codes/co/e/1/ + clique na área da Colômbia.
-- grade:  `https://osm.codes/co/x/\d+/`, p. ex.: https://osm.codes/co/x/3/ + clique na área da Colômbia.
-- decode: `https://osm.codes/co/a/`, p. ex.: https://osm.codes/co/a/ + digitar código na caixa de decode (p. ex.: D).
-- jurisdição: `https://osm.codes/co/a/`, p. ex.: https://osm.codes/co/a/ + digitar código na caixa de jurisdição (p. ex.: CO-CUN-CarmenCarupa)
+- encode: p. ex.: https://osm.codes/co + clique na área da Colômbia ou digitar lat,lng na caixa de encode;
+- grade:  p. ex.: https://osm.codes/co + clique na área da Colômbia;
+- decode: p. ex.: https://osm.codes/co + digitar código na caixa de decode (p. ex.: D);
+- jurisdição: p. ex.: https://osm.codes/co + digitar código na caixa de jurisdição (p. ex.: CO-ANT-Medellin)
 
 ## Criação da base de dados
 ```sh
@@ -270,9 +270,6 @@ var mapboxUrl	= 'https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_
 var mapboxAttr	= 'Tiles from <a href="https://www.mapbox.com">Mapbox</a>.';
 var osmAndMapboxAttr	= osmAttrib + ' Tiles from <a href="https://www.mapbox.com">Mapbox</a>.';
 
-var code = new L.LayerGroup();
-var all_codes = new L.LayerGroup();
-
 var openstreetmap	= L.tileLayer(osmUrl,   {attribution: osmAttrib,detectRetina: true,minZoom: 0,maxZoom: 25 }),
     grayscale		= L.tileLayer(mapboxUrl,{id:'mapbox/light-v10',attribution: osmAndMapboxAttr,detectRetina: true,maxZoom: 25 }),
     streets 		= L.tileLayer(mapboxUrl,{id:'mapbox/streets-v11',attribution: osmAndMapboxAttr,detectRetina: true,maxZoom: 25 }),
@@ -288,19 +285,30 @@ var baseLayers = {
     'Satellite and street': satellitestreet
 };
 
+var code = new L.LayerGroup();
+var all_codes = new L.LayerGroup();
+
 var overlays = {
     'Current': code,
     'All': all_codes
 };
 
+var mapOptions = {
+    center: [3.5,-72.3],
+    zoom: 6,
+    current_zoom: 6
+};
+
 var map = L.map('map',{
-    center: [3.51,-72.39],
-    zoom:   6,
+    center: mapOptions.center,
+    zoom:   mapOptions.zoom,
     zoomControl: false,
     renderer: L.svg(),
     layers: [grayscale, code]
 });
 map.attributionControl.setPrefix(false);
+map.on('zoom', function(e){mapOptions.current_zoom = map.getZoom();});
+map.on('click', onMapClick);
 
 var LeafIcon = L.Icon.extend({
     options: {
@@ -324,9 +332,8 @@ searchJurisdiction.onAdd = function (map) {
     this.button    = L.DomUtil.create('button','leaflet-control-button',this.container);
     
     this.search.type = 'text';
-    this.search.placeholder = 'e.g.: CO-CUN-CarmenCarupa';
+    this.search.placeholder = 'e.g.: CO-ANT-Medellin';
     this.search.id = 'textsearchjurisdiction';
-
     this.button.type = 'button';
     this.button.innerHTML= "Jurisdiction";
     
@@ -334,9 +341,8 @@ searchJurisdiction.onAdd = function (map) {
     L.DomEvent.disableClickPropagation(this.button);
     L.DomEvent.disableScrollPropagation(this.search);
     L.DomEvent.disableClickPropagation(this.search);
-    
     L.DomEvent.on(this.button, 'click', search_decode2, this.container);
-    L.DomEvent.on(this.search, 'keyup', search_decode_enter2, this.container);
+    L.DomEvent.on(this.search, 'keyup', function(data){if(data.keyCode === 13){search_decode2(data);}}, this.container);
         
     return this.container;
 };
@@ -350,7 +356,6 @@ searchDecode.onAdd = function (map) {
     this.search.type = 'text';
     this.search.placeholder = 'geocode, e.g.: 3D5';
     this.search.id = 'textsearchbar';
-
     this.button.type = 'button';
     this.button.innerHTML= "Decode";
     
@@ -358,9 +363,8 @@ searchDecode.onAdd = function (map) {
     L.DomEvent.disableClickPropagation(this.button);
     L.DomEvent.disableScrollPropagation(this.search);
     L.DomEvent.disableClickPropagation(this.search);
-    
     L.DomEvent.on(this.button, 'click', search_decode, this.container);
-    L.DomEvent.on(this.search, 'keyup', search_decode_enter, this.container);
+    L.DomEvent.on(this.search, 'keyup', function(data){if(data.keyCode === 13){search_decode(data);}}, this.container);
     
     return this.container;
 };
@@ -380,17 +384,11 @@ precision.onAdd = function (map) {
     this.checkbox.id = 'grid';
     this.checkbox.type = 'checkbox';
     this.checkbox.value = 1;
-    
     this.search.type = 'text';
     this.search.placeholder = 'lat,lng, e.g.: 3.461,-76.577';
     this.search.id = 'latlngtextbar';
-
     this.button.type = 'button';
     this.button.innerHTML= "Encode";
-    
-    L.DomEvent.on(this.button, 'click', search_encode, this.container);
-    L.DomEvent.on(this.search, 'keyup', search_encode_enter, this.container);
-
     this.select.id = 'digits_size';
     this.select.name = 'dig';
     this.select.innerHTML = '<option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option>';
@@ -399,6 +397,8 @@ precision.onAdd = function (map) {
 
     L.DomEvent.disableScrollPropagation(this.container);
     L.DomEvent.disableClickPropagation(this.container);
+    L.DomEvent.on(this.button, 'click', search_encode, this.container);
+    L.DomEvent.on(this.search, 'keyup', function(data){if(data.keyCode === 13){search_encode(data);}}, this.container);
 
     return this.container;
 };
@@ -413,18 +413,10 @@ clear.onAdd = function (map) {
     
     L.DomEvent.disableScrollPropagation(this.button);
     L.DomEvent.disableClickPropagation(this.button);
-    
-    L.DomEvent.on(this.button, 'click', function(e){code.clearLayers(); all_codes.clearLayers();}, this.container);
+    L.DomEvent.on(this.button, 'click', function(e){code.clearLayers(); all_codes.clearLayers();map.setView(mapOptions.center, mapOptions.zoom);}, this.container);
         
     return this.container;
 };
-
-layers.addTo(map);
-escala.addTo(map);
-zoom.addTo(map);
-
-const string = window.location.pathname
-const regex = /\/co\/a\//
 
 function search_decode(data)
 {
@@ -469,36 +461,13 @@ function search_encode(data)
     }
 }
 
-function search_decode_enter(data)
-{
-    if(data.keyCode === 13)
-    {
-        search_decode(data);
-    }
-}
-
-function search_decode_enter2(data)
-{
-    if(data.keyCode === 13)
-    {
-        search_decode2(data);
-    }
-}
-
-function search_encode_enter(data)
-{
-    if(data.keyCode === 13)
-    {
-        search_encode(data);
-    }
-}
-
-if (regex.test(string)) {
-    searchJurisdiction.addTo(map);
-    searchDecode.addTo(map);
-    precision.addTo(map);
-    clear.addTo(map);
-}
+layers.addTo(map);
+escala.addTo(map);
+zoom.addTo(map);
+searchJurisdiction.addTo(map);
+searchDecode.addTo(map);
+precision.addTo(map);
+clear.addTo(map);
 
 function onEachFeature(feature,layer)
 {
@@ -565,16 +534,9 @@ function load_geojson(uri,style,onEachFeature) {
 }
 
 function onMapClick(e) {
-    if (!regex.test(string)) {
-        var path = window.location.pathname.replace(/\/+$/,'');
-        var uri = path + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
-    }
-    else
-    {
-        let dig = document.getElementById('digits_size').value
-        let grid = document.getElementById('grid')
-        var uri = "https://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
-    }
+    let dig = document.getElementById('digits_size').value
+    let grid = document.getElementById('grid')
+    var uri = "https://osm.codes/co/" + (grid.checked ? 'x' : 'e') +"/" + dig + "/geo:" + e.latlng['lat'] + "," + e.latlng['lng']
 
     var popupContent = "latlng: " + e.latlng['lat'] + "," + e.latlng['lng'];
     code.clearLayers();
@@ -583,7 +545,6 @@ function onMapClick(e) {
     load_geojson(uri,style,onEachFeature)
 }
 
-map.on('click', onMapClick);
 ```
 
 ## index.html
