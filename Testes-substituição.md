@@ -112,8 +112,8 @@ FROM libgrid_co.generate(3.4284331947489153,-76.51084899902345,8,5500,1000);
 
 Exemplo(?):
 ```
-GF7029G1: Cali-7029G1 Norte (CO-VAC-Cali-7029G1-N, Cali-7029G1~N, 7029G1~N, etc )
-GDGZ28K5: Cali-GZ28K5 Sul
+GF7029G1: CO-VAC-Cali-N~7029G1 (CO-VAC-Cali~F7029G1)
+GDGZ28K5: CO-VAC-Cali-S~GZ28K5 (CO-VAC-Cali~DGZ28K5)
 ```
 ![Captura de tela de 2022-06-10 10-25-10](https://user-images.githubusercontent.com/41844788/173077211-56ef04a0-4dc4-4362-989a-add5bfee4a98.png)
 ![Captura de tela de 2022-06-10 10-23-20](https://user-images.githubusercontent.com/41844788/173077220-b84ee22e-9fd8-45d7-a5e7-9d7c2ec002fd.png)
@@ -166,10 +166,10 @@ FROM libgrid_co.generate(1.6196239272149426,-75.61107516288759,8,3000,1000);
 
 Exemplo(?):
 ```
-NUYZZ94Y: ZZ94Y~A
-NUZKB8VV: KB8VV~B
-NVNHQ4QN: HQ4QN~C
-NVP00X6Y: 00X6Y~D
+NUYZZ94Y: CO-CAU-Florencia-A~ZZ94Y
+NUZKB8VV: CO-CAU-Florencia-B~KB8VV
+NVNHQ4QN: CO-CAU-Florencia-C~HQ4QN
+NVP00X6Y: CO-CAU-Florencia-D~00X6Y
 ```
 ![Captura de tela de 2022-06-10 10-50-33](https://user-images.githubusercontent.com/41844788/173080538-7d138c38-f8a3-43bd-ade3-e0d9bd6f2abe.png)
 ![Captura de tela de 2022-06-10 10-49-46](https://user-images.githubusercontent.com/41844788/173080544-d427dcab-0263-43b0-9b5d-eec9a746d130.png)
