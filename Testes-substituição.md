@@ -112,8 +112,8 @@ FROM libgrid_co.generate(3.4284331947489153,-76.51084899902345,8,5500,1000);
 
 Exemplo(?):
 ```
-GF7029G1: Cali-029G1 Norte (CO-VAC-Cali-029G1-N, Cali-029G1~N, 029G1~N, etc )
-GDGZ28K5: Cali-Z28K5 Sul
+GF7029G1: Cali-7029G1 Norte (CO-VAC-Cali-7029G1-N, Cali-7029G1~N, 7029G1~N, etc )
+GDGZ28K5: Cali-GZ28K5 Sul
 ```
 ![Captura de tela de 2022-06-10 10-25-10](https://user-images.githubusercontent.com/41844788/173077211-56ef04a0-4dc4-4362-989a-add5bfee4a98.png)
 ![Captura de tela de 2022-06-10 10-23-20](https://user-images.githubusercontent.com/41844788/173077220-b84ee22e-9fd8-45d7-a5e7-9d7c2ec002fd.png)
