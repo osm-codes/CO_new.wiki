@@ -294,8 +294,12 @@ CREATE TABLE libgrid_co.de_para (
 );
 
 INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,geom) VALUES
-('CO-ANT-Itagui','C','8UR',null),
-('CO-ANT-Itagui','O','8UQ',null)
+('CO-ANT-Itagui'  ,'C','8UR',null),
+('CO-ANT-Itagui'  ,'O','8UQ',null),
+('CO-ANT-Medellin','C','8U' ,null),
+('CO-ANT-Medellin','L','9J' ,null),
+('CO-ANT-Medellin','N','8V' ,null),
+('CO-DC-Bogota'   ,'C','H'  ,null)
 ;
 
 CREATE or replace FUNCTION libgrid_co.decode_geojson2(
