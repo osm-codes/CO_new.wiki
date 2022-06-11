@@ -680,3 +680,62 @@ function onMapClick(e) {
           proxy_pass http://127.0.0.1:3120;
         }
 ```
+
+## Testes substituição:
+
+A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a area do municipio. À essas células é associada uma letra: C (centro), O (oeste), L (leste), N (norte).
+
+```sql
+CREATE TABLE libgrid_co.de_para (
+  isolabel_ext text NOT NULL,
+  subprefix text NOT NULL,
+  prefix text NOT NULL,
+  geom geometry
+);
+
+INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,geom) VALUES
+('CO-ANT-Itagui'  ,'C','8UR',null),
+('CO-ANT-Itagui'  ,'O','8UQ',null),
+('CO-ANT-Medellin','C','8U' ,null),
+('CO-ANT-Medellin','L','9J' ,null),
+('CO-ANT-Medellin','N','8V' ,null),
+('CO-DC-Bogota'   ,'C','H'  ,null)
+;
+```
+A geometria foi populada com, por exemplo:
+
+```sql
+UPDATE libgrid_co.de_para
+SET geom =
+(
+    SELECT ST_Intersection(
+        (str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox('H'),true,9377)),
+        (SELECT geom
+        FROM ingest.vw01full_jurisdiction_geom g
+        WHERE lower(g.isolabel_ext) = lower('CO-DC-Bogota') AND jurisd_base_id = 170)
+    )
+)
+WHERE prefix= 'H' AND isolabel_ext = 'CO-DC-Bogota'
+;
+```
+
+Exemplos:
+
+https://osm.codes/co/d/CO-ANT-Itagui-O~UWCFR
+
+https://osm.codes/co/e/8/geo:6.175364224688503,-75.62044881284237
+
+https://osm.codes/co/d/CO-ANT-Itagui-C~JKRPV
+
+https://osm.codes/co/d/CO-ANT-Itagui~JKRPV
+
+https://osm.codes/co/e/8/geo:6.172382573871503,-75.60507853981109
+
+
+https://osm.codes/co/d/CO-ANT-Medellin-L~2RB
+
+https://osm.codes/co/e/5/geo:6.206479805951123,-75.52442371845247
+
+https://osm.codes/co/e/1/geo:6.278102116604305,-75.55435180664064
+
+https://osm.codes/co/e/4/geo:6.278102116604305,-75.55435180664064
