@@ -117,6 +117,7 @@ SELECT
                             6,0,null,
                             jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
+                                'short_code', short_code,
                                 'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
                                 'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
                                 )
@@ -128,6 +129,7 @@ SELECT
                             6,0,null,
                             jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
+                                'short_code', short_code,
                                 'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
                                 'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
                                 )
@@ -156,7 +158,11 @@ SELECT
             FROM libgrid_co.L0_cell262km l0,
                 (SELECT CASE WHEN ST_SRID(p_geom)=9377 THEN p_geom ELSE ST_Transform(p_geom,9377) END) t(geom)
             WHERE ST_Contains(l0.geom,t.geom)
-        ) t2
+        ) t2, LATERAL (
+                SELECT (isolabel_ext|| '-' || subprefix || '~' || substr((t2.j->>'code'),length(prefix),length((t2.j->>'code'))) ) AS short_code
+                FROM libgrid_co.de_para r
+                WHERE ST_Contains(r.geom,p_geom)
+                ) t3
     )
     END
 $f$ LANGUAGE SQL IMMUTABLE;
@@ -259,6 +265,64 @@ COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
   IS 'Return geojson of jurisdiction.'
 ;
 --SELECT libgrid_co.isolabel_geojson('CO');
+
+CREATE or replace FUNCTION str_geocodeuri_decode(uri text)
+RETURNS text[] as $f$
+  SELECT
+    CASE
+      WHEN cardinality(a)=5 THEN array[a[1] || '-' ||  a[2] || '-' || a[3]]::text[] || array[a[4]] || a[5]
+      WHEN cardinality(a)=4 THEN a[1] || '-' ||  a[2] || '-' || a[3] || array['C']::text[] || a[4]
+      ELSE NULL
+    END
+  FROM (
+    SELECT regexp_split_to_array (uri,'(-|~)')::text[] AS a
+  ) t
+$f$ LANGUAGE SQL IMMUTABLE;
+--COMMENT ON FUNCTION str_geouri_decode(text)
+  --IS 'Decodes standard GeoURI of latitude and longitude into float array.'
+--;
+--SELECT str_geocodeuri_decode('co-ant-itagui~12345');
+
+
+CREATE TABLE libgrid_co.de_para (
+  isolabel_ext text NOT NULL,
+  subprefix text NOT NULL,
+  prefix text NOT NULL,
+  geom geometry
+);
+
+INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,geom) VALUES
+('CO-ANT-Itagui','C','8UR',null),
+('CO-ANT-Itagui','O','8UQ',null)
+;
+
+CREATE or replace FUNCTION libgrid_co.decode_geojson2(
+   p_code text
+) RETURNS jsonb AS $f$
+    SELECT libgrid_co.decode_geojson(
+        (
+            SELECT  prefix || (str_geocodeuri_decode(p_code))[3]
+            FROM libgrid_co.de_para
+            WHERE lower(isolabel_ext) = lower((str_geocodeuri_decode(p_code))[1]) AND lower(subprefix) = lower((str_geocodeuri_decode(p_code))[2])
+        )
+    )
+$f$ LANGUAGE SQL IMMUTABLE;
+--COMMENT ON FUNCTION libgrid_co.decode_geojson2(text)
+  --IS 'Decodes Colombia-OSMcode.'
+--;
+--SELECT libgrid_co.decode_geojson2('CO-ANT-Itagui-O~UWCFR');
+--SELECT libgrid_co.decode_geojson2('CO-ANT-Itagui-C~JKRPV');
+--SELECT libgrid_co.decode_geojson2('CO-ANT-Itagui~JKRPV');
+
+CREATE or replace FUNCTION libgrid_co.ggeohash_GeomsFromPrefix(
+  prefix text DEFAULT '',
+  p_translate boolean DEFAULT false, -- true para converter em LatLong (WGS84 sem projeção)
+  p_srid int DEFAULT 4326          -- WGS84
+) RETURNS TABLE(ghs text, geom geometry) AS $f$
+  SELECT prefix||x, str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(prefix||x),p_translate,p_srid)
+  FROM unnest('{0,1,2,3,4,5,6,7,8,9,B,C,D,F,G,H,J,K,L,M,N,P,Q,R,S,T,U,V,W,X,Y,Z}'::text[]) t(x)
+$f$ LANGUAGE SQL IMMUTABLE;
+
 
 ```
 
@@ -473,11 +537,19 @@ function onEachFeature(feature,layer)
 {
     var popupContent = "";
     popupContent += "Code: " + feature.properties.code + "<br>";
+    popupContent += "Short code: " + feature.properties.short_code + "<br>";
     popupContent += "Area: " + feature.properties.area + "<br>";
     popupContent += "Side: " + feature.properties.side + "<br>";
 
     layer.bindPopup(popupContent);
-    layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
+    if(feature.properties.short_code)
+    {
+        layer.bindTooltip(feature.properties.short_code,{permanent:true,direction:'center'});
+    }
+    else
+    {
+        layer.bindTooltip(feature.properties.code,{permanent:true,direction:'center'});
+    }
 }
 
 function onEachFeature2(feature,layer)
@@ -584,6 +656,13 @@ function onMapClick(e) {
         location ~* "^/co/d/[0123456789BCDFGHJKLMNPQRSTUVWXYZbcdfghjklmnpqrstuvwxyz]+$" {
           rewrite "^/co/d/?([0123456789BCDFGHJKLMNPQRSTUVWXYZbcdfghjklmnpqrstuvwxyz]+$)"
                   /rpc/decode_geojson?p_code=$1
+                  break;
+          proxy_pass http://127.0.0.1:3120;
+        }
+
+        location ~* "^/co/d/CO-[A-Z]{3}-[A-Za-z]+(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+$" {
+          rewrite "^/co/d/(CO-[A-Z]{3}-[A-Za-z]+(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+)$"
+                  /rpc/decode_geojson2?p_code=$1
                   break;
           proxy_pass http://127.0.0.1:3120;
         }
