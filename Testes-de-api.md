@@ -681,7 +681,7 @@ function onMapClick(e) {
         }
 ```
 
-## Testes substituição:
+## Testes substituição
 
 A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a area do municipio. À essas células é associada uma letra: C (centro), O (oeste), L (leste), N (norte).
 
