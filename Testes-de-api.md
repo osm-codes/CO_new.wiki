@@ -115,24 +115,24 @@ SELECT
                         str_ggeohash_draw_cell_bybox(
                             (jsonb_array_to_floats(j->'box')),true,9377),
                             6,0,null,
-                            jsonb_build_object(
+                            jsonb_strip_nulls(jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
                                 'short_code', short_code,
                                 'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
                                 'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
-                                )
+                                ))
                             )::jsonb 
                     ELSE (
                         SELECT ST_AsGeoJSONb(
                         str_ggeohash_draw_cell_bybox(
                             (jsonb_array_to_floats(j->'box')),true,9377),
                             6,0,null,
-                            jsonb_build_object(
+                            jsonb_strip_nulls(jsonb_build_object(
                                 'code', gid_code||(j->>'code'),
                                 'short_code', short_code,
                                 'area', ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)),
                                 'side', SQRT(ST_Area(str_ggeohash_draw_cell_bybox((jsonb_array_to_floats(j->'box')),false,9377)))
-                                )
+                                ))
                             )::jsonb || jsonb_agg(
                             ST_AsGeoJSONb(ST_Transform(geom,4326),6,0,null,
                                 jsonb_build_object(
@@ -158,11 +158,13 @@ SELECT
             FROM libgrid_co.L0_cell262km l0,
                 (SELECT CASE WHEN ST_SRID(p_geom)=9377 THEN p_geom ELSE ST_Transform(p_geom,9377) END) t(geom)
             WHERE ST_Contains(l0.geom,t.geom)
-        ) t2, LATERAL (
-                SELECT (isolabel_ext|| '-' || subprefix || '~' || substr((t2.j->>'code'),length(prefix),length((t2.j->>'code'))) ) AS short_code
+        ) t2
+        LEFT JOIN LATERAL (
+                SELECT (isolabel_ext|| '-' || subprefix || (CASE WHEN length((t2.j->>'code')) +1  = length(prefix) THEN '' ELSE   '~' || substr((t2.j->>'code'),length(prefix),length((t2.j->>'code'))) END) ) AS short_code
                 FROM libgrid_co.de_para r
-                WHERE ST_Contains(r.geom,p_geom)
+                WHERE ST_Contains(r.geom,p_geom) AND prefix = substr(gid_code||(j->>'code'),1,length(prefix))
                 ) t3
+        ON TRUE
     )
     END
 $f$ LANGUAGE SQL IMMUTABLE;
