@@ -288,18 +288,23 @@ $f$ LANGUAGE SQL IMMUTABLE;
 
 CREATE TABLE libgrid_co.de_para (
   isolabel_ext text NOT NULL,
-  subprefix text NOT NULL,
+  subprefix text,
   prefix text NOT NULL,
+  subcells text[],
   geom geometry
 );
 
-INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,geom) VALUES
-('CO-ANT-Itagui'  ,'C','8UR',null),
-('CO-ANT-Itagui'  ,'O','8UQ',null),
-('CO-ANT-Medellin','C','8U' ,null),
-('CO-ANT-Medellin','L','9J' ,null),
-('CO-ANT-Medellin','N','8V' ,null),
-('CO-DC-Bogota'   ,'C','H'  ,null)
+INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,subcells,geom) VALUES
+('CO-ANT-Itagui'  ,'C','8UR',null,null),
+('CO-ANT-Itagui'  ,'O','8UQ',null,null),
+('CO-ANT-Medellin','C','8U' ,null,null),
+('CO-ANT-Medellin','L','9J' ,null,null),
+('CO-ANT-Medellin','N','8V' ,null,null),
+('CO-DC-Bogota'   ,'C','H'  ,null,null),
+('CO-BOY-Busbanza','C','B57','{H,G,C,B}'::text[],null),
+('CO-BOY-Busbanza','C','B5L','{J,5,7,4,6,1,3,0,2}'::text[],null),
+('CO-BOY-Busbanza','C','B55','{X,Z,W,Y,V}'::text[],null),
+('CO-BOY-Busbanza','C','B5J','{P,R,N,Q,K}'::text[],null)
 ;
 
 CREATE or replace FUNCTION libgrid_co.decode_geojson2(
@@ -309,7 +314,14 @@ CREATE or replace FUNCTION libgrid_co.decode_geojson2(
         (
             SELECT  prefix || (str_geocodeuri_decode(p_code))[3]
             FROM libgrid_co.de_para
-            WHERE lower(isolabel_ext) = lower((str_geocodeuri_decode(p_code))[1]) AND lower(subprefix) = lower((str_geocodeuri_decode(p_code))[2])
+            WHERE lower(isolabel_ext) = lower((str_geocodeuri_decode(p_code))[1])
+                AND lower(subprefix)  = lower((str_geocodeuri_decode(p_code))[2])
+                AND 
+                    CASE
+                    WHEN subcells IS NOT NULL
+                    THEN (subcells @> array[substr((str_geocodeuri_decode(p_code))[3],1,1)]::text[])
+                    ELSE TRUE
+                    END
         )
     )
 $f$ LANGUAGE SQL IMMUTABLE;
@@ -688,18 +700,23 @@ A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a 
 ```sql
 CREATE TABLE libgrid_co.de_para (
   isolabel_ext text NOT NULL,
-  subprefix text NOT NULL,
+  subprefix text,
   prefix text NOT NULL,
+  subcells text[],
   geom geometry
 );
 
-INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,geom) VALUES
-('CO-ANT-Itagui'  ,'C','8UR',null),
-('CO-ANT-Itagui'  ,'O','8UQ',null),
-('CO-ANT-Medellin','C','8U' ,null),
-('CO-ANT-Medellin','L','9J' ,null),
-('CO-ANT-Medellin','N','8V' ,null),
-('CO-DC-Bogota'   ,'C','H'  ,null)
+INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,subcells,geom) VALUES
+('CO-ANT-Itagui'  ,'C','8UR',null,null),
+('CO-ANT-Itagui'  ,'O','8UQ',null,null),
+('CO-ANT-Medellin','C','8U' ,null,null),
+('CO-ANT-Medellin','L','9J' ,null,null),
+('CO-ANT-Medellin','N','8V' ,null,null),
+('CO-DC-Bogota'   ,'C','H'  ,null,null),
+('CO-BOY-Busbanza','C','B57','{H,G,C,B}'::text[],null),
+('CO-BOY-Busbanza','C','B5L','{J,5,7,4,6,1,3,0,2}'::text[],null),
+('CO-BOY-Busbanza','C','B55','{X,Z,W,Y,V}'::text[],null),
+('CO-BOY-Busbanza','C','B5J','{P,R,N,Q,K}'::text[],null)
 ;
 ```
 A geometria foi populada com, por exemplo:
