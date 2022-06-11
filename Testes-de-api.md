@@ -736,6 +736,10 @@ https://osm.codes/co/d/CO-ANT-Medellin-L~2RB
 
 https://osm.codes/co/e/5/geo:6.206479805951123,-75.52442371845247
 
+https://osm.codes/co/d/CO-ANT-Medellin-C~2RB (problema aqui. esse não deve ser decodificado, fora de Medellin. Testar se o centro da caixa está dentro da area informada na tabela de-para)
+
+https://osm.codes/co/e/5/geo:6.203471999015692,-76.11631751060487
+
 https://osm.codes/co/e/1/geo:6.278102116604305,-75.55435180664064
 
 https://osm.codes/co/e/4/geo:6.278102116604305,-75.55435180664064
