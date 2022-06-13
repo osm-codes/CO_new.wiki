@@ -160,7 +160,7 @@ SELECT
             WHERE ST_Contains(l0.geom,t.geom)
         ) t2
         LEFT JOIN LATERAL (
-                SELECT (isolabel_ext|| '-' || subprefix || (CASE WHEN length((t2.j->>'code')) +1  = length(prefix) THEN '' ELSE   '~' || substr((t2.j->>'code'),length(prefix),length((t2.j->>'code'))) END) ) AS short_code
+                SELECT (isolabel_ext|| CASE WHEN subcells IS NULL THEN '-' || subprefix ELSE '' END || (CASE WHEN length((t2.j->>'code')) +1  = length(prefix) THEN '' ELSE   '~' || substr((t2.j->>'code'),length(prefix),length((t2.j->>'code'))) END) ) AS short_code
                 FROM libgrid_co.de_para r
                 WHERE ST_Contains(r.geom,p_geom) AND prefix = substr(gid_code||(j->>'code'),1,length(prefix))
                 ) t3
@@ -229,6 +229,8 @@ COMMENT ON FUNCTION libgrid_co.ggeohash_GeomsFromPrefix
 ;
 --SELECT libgrid_co.ggeohash_GeomsFromPrefix('HX7VGYKPW',true,9377);
 
+
+
 CREATE or replace FUNCTION libgrid_co.isolabel_geojson(
    p_isolabel_ext text
 ) RETURNS jsonb AS $f$
@@ -261,12 +263,11 @@ CREATE or replace FUNCTION libgrid_co.isolabel_geojson(
             )
         )
     FROM ingest.vw01full_jurisdiction_geom g
-    WHERE lower(g.isolabel_ext) = lower(p_isolabel_ext) AND jurisd_base_id = 170
+    WHERE ( (lower(g.isolabel_ext) = lower(p_isolabel_ext) ) OR ( lower(g.isolabel_ext) = lower((SELECT isolabel_ext FROM vwlixo_municipios_unicos WHERE lower(dupname) = lower( split_part(p_isolabel_ext,'-',2) ))) ) OR ( lower(g.isolabel_ext) = lower((SELECT isolabel_ext FROM vwlixo_municipios_reduced WHERE lower(isolabel_reduced) = lower(p_isolabel_ext))) ) ) AND jurisd_base_id = 170
 $f$ LANGUAGE SQL IMMUTABLE;
 COMMENT ON FUNCTION libgrid_co.isolabel_geojson(text)
   IS 'Return geojson of jurisdiction.'
 ;
---SELECT libgrid_co.isolabel_geojson('CO');
 
 CREATE or replace FUNCTION str_geocodeuri_decode(uri text)
 RETURNS text[] as $f$
@@ -298,7 +299,7 @@ INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,subcells,geom) VALU
 ('CO-ANT-Itagui'  ,'C','8UR',null,null),
 ('CO-ANT-Itagui'  ,'O','8UQ',null,null),
 ('CO-ANT-Medellin','C','8U' ,null,null),
-('CO-ANT-Medellin','E','9J' ,null,null),
+('CO-ANT-Medellin','L','9J' ,null,null),
 ('CO-ANT-Medellin','N','8V' ,null,null),
 ('CO-DC-Bogota'   ,'C','H'  ,null,null),
 ('CO-BOY-Busbanza','C','B57','{H,G,C,B}'::text[],null),
@@ -332,6 +333,88 @@ $f$ LANGUAGE SQL IMMUTABLE;
 --SELECT libgrid_co.decode_geojson2('CO-ANT-Itagui-C~JKRPV');
 --SELECT libgrid_co.decode_geojson2('CO-ANT-Itagui~JKRPV');
 
+CREATE VIEW vwlixo_municipios_unicos AS
+  SELECT substring(isolabel_ext,8) as dupname, MAX(isolabel_ext) AS isolabel_ext
+  FROM ingest.fdw_jurisdiction j
+  WHERE isolevel::int >2 AND isolabel_ext like 'CO%'
+  GROUP BY 1 having count(*)=1 order by 1
+;
+
+CREATE or replace FUNCTION str_geocodeuri_decode_isolevel1_only(uri text)
+RETURNS text[] as $f$
+  SELECT
+    CASE
+      WHEN cardinality(a)=4 THEN (SELECT isolabel_ext FROM vwlixo_municipios_unicos WHERE lower(dupname) = lower(a[2]) ) || array[a[3]] || a[4]
+      WHEN cardinality(a)=3 THEN (SELECT isolabel_ext FROM vwlixo_municipios_unicos WHERE lower(dupname) = lower(a[2]) ) || array['C']::text[] || a[3]
+      ELSE NULL
+    END
+  FROM (
+    SELECT regexp_split_to_array (uri,'(-|~)')::text[] AS a
+  ) t
+$f$ LANGUAGE SQL IMMUTABLE;
+--SELECT str_geocodeuri_decode_isolevel1_only('CO-Itagui-O~UWCFR');
+
+CREATE or replace FUNCTION libgrid_co.decode_geojson_isolevel1_only(
+   p_code text
+) RETURNS jsonb AS $f$
+    SELECT libgrid_co.decode_geojson(
+        (
+            SELECT  prefix || (str_geocodeuri_decode_isolevel1_only(p_code))[3]
+            FROM libgrid_co.de_para
+            WHERE lower(isolabel_ext) = lower((str_geocodeuri_decode_isolevel1_only(p_code))[1])
+                AND lower(subprefix)  = lower((str_geocodeuri_decode_isolevel1_only(p_code))[2])
+                AND 
+                    CASE
+                    WHEN subcells IS NOT NULL
+                    THEN (subcells @> array[substr((str_geocodeuri_decode_isolevel1_only(p_code))[3],1,1)]::text[])
+                    ELSE TRUE
+                    END
+        )
+    )
+$f$ LANGUAGE SQL IMMUTABLE;
+
+
+DROP VIEW vwlixo_municipios_reduced;
+CREATE VIEW vwlixo_municipios_reduced AS
+  SELECT  'CO-' || substring(isolabel_ext,4,1) ||'-'|| substring(isolabel_ext,8) as isolabel_reduced, isolabel_ext
+  FROM ingest.fdw_jurisdiction j
+  WHERE isolevel::int >2 AND isolabel_ext like 'CO-%' AND name not in ('Sabanalarga', 'Sucre', 'Guamal', 'Riosucio')
+;
+
+CREATE or replace FUNCTION str_geocodeuri_decode_isolevel2_abbrev(uri text)
+RETURNS text[] as $f$
+  SELECT
+    CASE
+      WHEN cardinality(a)=5 THEN (SELECT isolabel_ext FROM vwlixo_municipios_reduced WHERE lower(isolabel_reduced) = lower(a[1] ||'-'|| a[2] ||'-'|| a[3]) ) || array[a[4]] || a[5]
+      WHEN cardinality(a)=4 THEN (SELECT isolabel_ext FROM vwlixo_municipios_reduced WHERE lower(isolabel_reduced) = lower(a[1] ||'-'|| a[2] ||'-'|| a[3]) ) || array['C']::text[] || a[4]
+      ELSE NULL
+    END
+  FROM (
+    SELECT regexp_split_to_array (uri,'(-|~)')::text[] AS a
+  ) t
+$f$ LANGUAGE SQL IMMUTABLE;
+--SELECT str_geocodeuri_decode_isolevel2_abbrev('CO-A-Itagui-O~UWCFR');
+
+CREATE or replace FUNCTION libgrid_co.decode_geojson_isolevel2_abbrev(
+   p_code text
+) RETURNS jsonb AS $f$
+    SELECT libgrid_co.decode_geojson(
+        (
+            SELECT  prefix || (str_geocodeuri_decode_isolevel2_abbrev(p_code))[3]
+            FROM libgrid_co.de_para
+            WHERE lower(isolabel_ext) = lower((str_geocodeuri_decode_isolevel2_abbrev(p_code))[1])
+                AND lower(subprefix)  = lower((str_geocodeuri_decode_isolevel2_abbrev(p_code))[2])
+                AND 
+                    CASE
+                    WHEN subcells IS NOT NULL
+                    THEN (subcells @> array[substr((str_geocodeuri_decode_isolevel2_abbrev(p_code))[3],1,1)]::text[])
+                    ELSE TRUE
+                    END
+        )
+    )
+$f$ LANGUAGE SQL IMMUTABLE;
+--SELECT libgrid_co.decode_geojson_isolevel2_abbrev('CO-A-Itagui-O~UWCFR');
+
 CREATE or replace FUNCTION libgrid_co.ggeohash_GeomsFromPrefix(
   prefix text DEFAULT '',
   p_translate boolean DEFAULT false, -- true para converter em LatLong (WGS84 sem projeção)
@@ -340,7 +423,6 @@ CREATE or replace FUNCTION libgrid_co.ggeohash_GeomsFromPrefix(
   SELECT prefix||x, str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox(prefix||x),p_translate,p_srid)
   FROM unnest('{0,1,2,3,4,5,6,7,8,9,B,C,D,F,G,H,J,K,L,M,N,P,Q,R,S,T,U,V,W,X,Y,Z}'::text[]) t(x)
 $f$ LANGUAGE SQL IMMUTABLE;
-
 
 ```
 
