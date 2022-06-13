@@ -672,7 +672,7 @@ function onMapClick(e) {
         }
 
         location ~* "^/co/d/[0123456789BCDFGHJKLMNPQRSTUVWXYZbcdfghjklmnpqrstuvwxyz]+$" {
-          rewrite "^/co/d/?([0123456789BCDFGHJKLMNPQRSTUVWXYZbcdfghjklmnpqrstuvwxyz]+$)"
+          rewrite "^/co/d/([0123456789BCDFGHJKLMNPQRSTUVWXYZbcdfghjklmnpqrstuvwxyz]+$)"
                   /rpc/decode_geojson?p_code=$1
                   break;
           proxy_pass http://127.0.0.1:3120;
