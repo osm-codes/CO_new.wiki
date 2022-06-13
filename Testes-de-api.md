@@ -767,17 +767,32 @@ function onMapClick(e) {
           proxy_pass http://127.0.0.1:3120;
         }
 
-        location ~* "^/co/i/([A-Za-z][A-Za-z])[\-]?([A-Za-z0-9]+)?[\-]?([A-Za-z0-9]+)?$" {
-          rewrite "^/co/i/(([A-Za-z][A-Za-z])[\-]?([A-Za-z0-9]+)?[\-]?([A-Za-z0-9]+)?)$"
+        location ~* "^/co/d/CO-[a-zA-Z]{2,}(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+$" {
+          rewrite   "^/co/d/(CO-[a-zA-Z]{2,}(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+)$"
+                  /rpc/decode_geojson_isolevel1_only?p_code=$1
+                  break;
+          proxy_pass http://127.0.0.1:3120;
+        }
+
+        location ~* "^/co/d/CO-[a-zA-Z]-[a-zA-Z]+(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+$" {
+          rewrite "^/co/d/(CO-[a-zA-Z]-[a-zA-Z]+(-[A-Z])?~[0123456789BCDFGHJKLMNPQRSTUVWXYZ]+)$"
+                  /rpc/decode_geojson_isolevel2_abbrev?p_code=$1
+                  break;
+          proxy_pass http://127.0.0.1:3120;
+        }
+
+        location ~* "^/co/i/[Cc][Oo]([\-][A-Za-z]+)?([\-][A-Za-z]+)?$" {
+          rewrite "^/co/i/([Cc][Oo]([\-][A-Za-z]{3})?([\-][A-Za-z]+)?)$"
                   /rpc/isolabel_geojson?p_isolabel_ext=$1
                   break;
           proxy_pass http://127.0.0.1:3120;
         }
+
 ```
 
 ## Testes substituição
 
-A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a area do municipio. À essas células é associada uma letra: C (centro), O (oeste), L (leste), N (norte).
+A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a area do municipio. À essas células é associada uma letra: C (centro), O (oeste), E (leste), N (norte).
 
 ```sql
 CREATE TABLE libgrid_co.de_para (
