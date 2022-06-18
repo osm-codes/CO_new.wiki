@@ -100,28 +100,58 @@ SET geom =
 WHERE prefix= 'H' AND isolabel_ext = 'CO-DC-Bogota'
 ;
 ```
+# Exemplos
+Testes:
+interface com searchbox: https://osm.codes/view/
 
-Exemplos:
+json
+- encode:
+  - https://osm.codes/geo:6.1,-75.6.json
+  - https://osm.codes/geo:6.1,-75.6;u=145.json
+  - https://osm.codes/geo:6.1,-75.6;u=1000000.json/grid
 
-https://osm.codes/co/d/CO-ANT-Itagui-O~UWCFR
+- decode:
+  - https://osm.codes/CO-ANT-Itagui-O~UWCFR.json
+  - https://osm.codes/CO-A-Itagui-O~UWCFR.json
+  - https://osm.codes/CO-Itagui-O~UWCFR.json
 
-https://osm.codes/co/e/8/geo:6.175364224688503,-75.62044881284237
+  - https://osm.codes/CO-ANT-Itagui-C~JKRPV.json
+  - https://osm.codes/CO-A-Itagui-C~JKRPV.json
+  - https://osm.codes/CO-Itagui-C~JKRPV.json
 
-https://osm.codes/co/d/CO-ANT-Itagui-C~JKRPV
+  - https://osm.codes/CO-ANT-Itagui~JKRPV.json
+  - https://osm.codes/CO-A-Itagui~JKRPV.json
+  - https://osm.codes/CO-Itagui~JKRPV.json
 
-https://osm.codes/co/d/CO-ANT-Itagui~JKRPV
+  - *https://osm.codes/CO-Itagui-C.json (não é decodificado. decidir o que fazer em casos como o de CO-BOY-Busbanza-C que retornaria mais de 1 célula.)
 
-https://osm.codes/co/e/8/geo:6.172382573871503,-75.60507853981109
+- jurisdiction:
+  - https://osm.codes/geo:iso_ext:CO-ANT-Itagui.json
+  - https://osm.codes/geo:iso_ext:CO-A-Itagui.json
+  - https://osm.codes/geo:iso_ext:CO-Itagui.json
 
 
-https://osm.codes/co/d/CO-ANT-Medellin-L~2RB
 
-https://osm.codes/co/e/5/geo:6.206479805951123,-75.52442371845247
+in leaflet:
+- encode
+  - https://osm.codes/geo:6.1,-75.6
+  - https://osm.codes/geo:6.1,-75.6;u=145
+  - https://osm.codes/geo:6.1,-75.6;u=1000000/grid
 
-https://osm.codes/co/d/CO-ANT-Medellin-C~2RB (problema aqui. esse não deve ser decodificado, fora de Medellin. Testar se o centro da caixa está dentro da area informada na tabela de-para. Se estiver, decodifica, caso contrário, não decodifica.)
+- decode
+  - https://osm.codes/CO-ANT-Itagui-O~UWCFR
+  - https://osm.codes/CO-A-Itagui-O~UWCFR
+  - https://osm.codes/CO-Itagui-O~UWCFR
 
-https://osm.codes/co/e/5/geo:6.203471999015692,-76.11631751060487
+  - https://osm.codes/CO-ANT-Itagui-C~JKRPV
+  - https://osm.codes/CO-A-Itagui-C~JKRPV
+  - https://osm.codes/CO-Itagui-C~JKRPV
 
-https://osm.codes/co/e/1/geo:6.278102116604305,-75.55435180664064
+  - https://osm.codes/CO-ANT-Itagui~JKRPV
+  - https://osm.codes/CO-A-Itagui~JKRPV
+  - https://osm.codes/CO-Itagui~JKRPV
 
-https://osm.codes/co/e/4/geo:6.278102116604305,-75.55435180664064
+- jurisdiction
+  - https://osm.codes/geo:iso_ext:CO-ANT-Itagui
+  - https://osm.codes/geo:iso_ext:CO-A-Itagui
+  - https://osm.codes/geo:iso_ext:CO-Itagui
