@@ -163,3 +163,28 @@ in leaflet:
   - https://osm.codes/geo:iso_ext:CO-ANT-Itagui
   - https://osm.codes/geo:iso_ext:CO-A-Itagui
   - https://osm.codes/geo:iso_ext:CO-Itagui
+
+## incerteza
+O parâmetro u=meters determina a quantidade de digitos do geocode.
+O valor de _u_ representa o raio de um círculo.
+
+A função que faz a conversão entre metros e quantidade de digitos é: 
+```sql
+CREATE FUNCTION libgrid_co.uncertain_to_code_size(
+  u int
+) RETURNS int AS $f$
+  -- GeoURI's uncertainty value "is the radius of the disk that represents uncertainty geometrically"
+  SELECT CASE -- discretization by "snap to size-levels"
+     WHEN u < 2      THEN 8
+     WHEN u < 13     THEN 7
+     WHEN u < 75     THEN 6
+     WHEN u < 426    THEN 5
+     WHEN u < 2410   THEN 4
+     WHEN u < 13633  THEN 3
+     WHEN u < 77121  THEN 2
+     ELSE                 1
+     END
+$f$ LANGUAGE SQL IMMUTABLE;
+```
+
+Esses valores são o menor inteiro
