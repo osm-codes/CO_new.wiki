@@ -1,8 +1,8 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
 ## Teste retorno geojson
-- encode: `https://osm.codes/geo:lat,lng;u=meters.json`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=1000
-- grade:  `https://osm.codes/geo:lat,lng;u=meters`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
+- encode: `https://osm.codes/geo:lat,lng(;u=meters)?(.json)?`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=1000 (view leaflet) ou https://osm.codes/geo:5.5,-71.5;u=1000.json 
+- grid:  `https://osm.codes/geo:lat,lng(;u=meters)?(.json)?/grid`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=100000/grid (view leaflet) ou https://osm.codes/geo:5.5,-71.5;u=100000.json/grid
 - decode: `https://osm.codes/<Colombia-OSMcode>`, p. ex.: https://osm.codes/dD2
 - jurisdição: `https://osm.codes/geo:iso_ext:<isolabel_ext>`, p. ex.: https://osm.codes/geo:iso_ext:CO-ANT-Medellin. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
