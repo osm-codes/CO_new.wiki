@@ -16,10 +16,21 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 ```sh
 pushd /var/gits/_osmc/CO_new  ; git pull ; popd
 pushd /var/gits/_a4a/pg_pubLib-v1  ; git pull ; popd
+psql postgres://postgres@localhost -c "CREATE DATABASE dl20t_osmcodco;"
+
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib00-general.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib01-array.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib02-string.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib03-admin.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib03-json.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib04-aggregate.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05pgis-extraSRID.sql
+psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05hcode-encdec.sql
 
 pushd /var/gits/_dg/preserv/src/
 make ini_ingest pg_db=dl20t_osmcodco
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_osmc/CO_new/src/gridLib.sql
+
 ```
 ## Postgrest
 
