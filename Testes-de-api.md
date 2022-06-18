@@ -1,16 +1,16 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
-## Teste retorno geojson
+## 
 - encode: `https://osm.codes/geo:lat,lng(;u=meters)?(.json)?`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=1000 (view leaflet) ou https://osm.codes/geo:5.5,-71.5;u=1000.json 
 - grid:  `https://osm.codes/geo:lat,lng(;u=meters)?(.json)?/grid`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=100000/grid (view leaflet) ou https://osm.codes/geo:5.5,-71.5;u=100000.json/grid
 - decode: `https://osm.codes/<Colombia-OSMcode>`, p. ex.: https://osm.codes/dD2
 - jurisdição: `https://osm.codes/geo:iso_ext:<isolabel_ext>?(.json)`, p. ex.: https://osm.codes/geo:iso_ext:CO-ANT-Medellin ou https://osm.codes/geo:iso_ext:CO-ANT-Medellin.json. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
 ## Visualização com leaflet
-- encode: p. ex.: https://osm.codes/co + clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select. Células filhas são retornadas se checkbox estiver marcado);
-- grade:  p. ex.: https://osm.codes/co + marcar checkbox + clicar na área da Colômbia (precisão pode ser variada no select);
-- decode: p. ex.: https://osm.codes/co + digitar código na caixa de decode (p. ex.: D);
-- jurisdição: p. ex.: https://osm.codes/co + digitar código na caixa de jurisdição (p. ex.: CO-ANT-Medellin). Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
+- encode: p. ex.: https://osm.codes/view + clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select. Células filhas são retornadas se checkbox estiver marcado);
+- grade:  p. ex.: https://osm.codes/view + marcar checkbox + clicar na área da Colômbia (precisão pode ser variada no select);
+- decode: p. ex.: https://osm.codes/view + digitar código na caixa de decode (p. ex.: D);
+- jurisdição: p. ex.: https://osm.codes/view + digitar código na caixa de jurisdição (p. ex.: CO-ANT-Medellin). Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
 ## Criação da base de dados
 ```sh
