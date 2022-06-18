@@ -16,7 +16,7 @@ Os _path_ não terminados em _.json_ exibem o retorno da api sobre um mapa de fu
   p. ex.: https://osm.codes/geo:iso_ext:CO-ANT-Medellin ou https://osm.codes/geo:iso_ext:CO-ANT-Medellin.json. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
 ## Interface com leaflet
-A interface no endereço https://osm.codes/view possui 
+A interface no endereço https://osm.codes/view possui caixas para:
 - encode: p. ex.: clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select. Células filhas são retornadas se checkbox estiver marcado);
 - grade:  p. ex.: marcar checkbox + clicar na área da Colômbia (precisão pode ser variada no select);
 - decode: p. ex.: digitar código na caixa de decode (p. ex.: D);
