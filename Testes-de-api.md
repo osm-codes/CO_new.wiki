@@ -3,8 +3,8 @@ Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 ## Teste retorno geojson
 - encode: `https://osm.codes/geo:lat,lng;u=meters.json`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=1000
 - grade:  `https://osm.codes/geo:lat,lng;u=meters`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
-- decode: `https://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: https://osm.codes/co/d/dD2
-- jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-ANT-Medellin. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
+- decode: `https://osm.codes/<Colombia-OSMcode>`, p. ex.: https://osm.codes/dD2
+- jurisdição: `https://osm.codes/geo:iso_ext:<isolabel_ext>`, p. ex.: https://osm.codes/geo:iso_ext:CO-ANT-Medellin. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
 ## Visualização com leaflet
 - encode: p. ex.: https://osm.codes/co + clicar na área da Colômbia ou digitar lat,lng na caixa de encode (precisão pode ser variada no select. Células filhas são retornadas se checkbox estiver marcado);
