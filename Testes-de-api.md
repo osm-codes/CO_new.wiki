@@ -1,8 +1,8 @@
 Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
 
 ## Teste retorno geojson
-- encode: `https://osm.codes/co/e/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/e/1/geo:5.528510525692801,-71.54296875000001
-- grade:  `https://osm.codes/co/x/\d+/geo:lat,lng`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
+- encode: `https://osm.codes/geo:lat,lng;u=meters.json`, p. ex.: https://osm.codes/geo:5.5,-71.5;u=1000
+- grade:  `https://osm.codes/geo:lat,lng;u=meters`, p. ex.: https://osm.codes/co/x/1/geo:5.528510525692801,-71.54296875000001
 - decode: `https://osm.codes/co/d/<Colombia-OSMcode>`, p. ex.: https://osm.codes/co/d/dD2
 - jurisdição: `https://osm.codes/co/i/<isolabel_ext>`, p. ex.: https://osm.codes/co/i/CO-ANT-Medellin. Ver [correspondecia entre o nome do município e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext).
 
@@ -56,8 +56,6 @@ environment:
 
 
 
-
-
 ## Testes substituição
 
 A tabela a seguir relaciona _isolabel_ext_ com as menores células que cobrem a area do municipio. À essas células é associada uma letra: C (centro), O (oeste), E (leste), N (norte).
@@ -100,7 +98,8 @@ SET geom =
 WHERE prefix= 'H' AND isolabel_ext = 'CO-DC-Bogota'
 ;
 ```
-# Exemplos
+
+## Exemplos
 Testes:
 interface com searchbox: https://osm.codes/view/
 
@@ -129,7 +128,6 @@ json
   - https://osm.codes/geo:iso_ext:CO-ANT-Itagui.json
   - https://osm.codes/geo:iso_ext:CO-A-Itagui.json
   - https://osm.codes/geo:iso_ext:CO-Itagui.json
-
 
 
 in leaflet:
