@@ -27,8 +27,6 @@ psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05pgis-extraSRID.sql
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05hcode-encdec.sql
 
-pushd /var/gits/_dg/preserv/src/
-make ini_ingest pg_db=dl20t_osmcodco
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_osmc/CO_new/src/gridLib.sql
 
 ```
