@@ -189,6 +189,7 @@ $f$ LANGUAGE SQL IMMUTABLE;
 
 Esses valores são o inteiro mais próximo da média entre os raios de círculos inscritos de uma célula no nível _a_ e a célula no nível _a-1_.
 A tabela a seguir mostra os detalhes:
+
 ![Captura de tela de 2022-06-18 16-09-12](https://user-images.githubusercontent.com/41844788/174453032-d7b09ae8-d688-44a1-a7dc-2b7800299159.png)
 
 Assim, se a quantidade de metros informada é maior que a média dos raios, a quantidade de dígitos é dada pela quantidade de dígitos da célula no nível menor. Caso contrário, é dada pela quantidade de dígitos da célula no nível maior.
