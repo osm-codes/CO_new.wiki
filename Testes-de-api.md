@@ -1,6 +1,7 @@
 Ver também:
 - [Testes com a grade](https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade)
 - [Resolução e encurtamento de nomes das jurisdições](https://github.com/osm-codes/CO_new/wiki/Resolu%C3%A7%C3%A3o-e-encurtamento-de-nomes-das-jurisdi%C3%A7%C3%B5es)
+- [Correspondecia entre nome do municipio e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext)
 
 ## 
 Os _path_ não terminados em _.json_ exibem o retorno da api sobre um mapa de fundo, utilizando leaflet:
@@ -172,21 +173,15 @@ CREATE FUNCTION libgrid_co.uncertain_to_code_size(
 ) RETURNS int AS $f$
   -- GeoURI's uncertainty value "is the radius of the disk that represents uncertainty geometrically"
   SELECT CASE -- discretization by "snap to size-levels"
-     WHEN u < 2      THEN 8
-     WHEN u < 13     THEN 7
-     WHEN u < 75     THEN 6
-     WHEN u < 426    THEN 5
-     WHEN u < 2410   THEN 4
-     WHEN u < 13633  THEN 3
-     WHEN u < 77121  THEN 2
-     ELSE                 1
+     WHEN s < 2          THEN 8
+     WHEN s < 64         THEN 7
+     WHEN s < 2048       THEN 6
+     WHEN s < 65536      THEN 5
+     WHEN s < 2097152    THEN 4
+     WHEN s < 67108864   THEN 3
+     WHEN s < 2147483648 THEN 2
+     ELSE                     1
      END
+  FROM (SELECT u*2) t(s)
 $f$ LANGUAGE SQL IMMUTABLE;
 ```
-
-Esses valores são o inteiro mais próximo da média entre os raios de círculos inscritos de uma célula no nível _a_ e a célula no nível _a-1_.
-A tabela a seguir mostra os detalhes:
-
-![Captura de tela de 2022-06-18 16-09-12](https://user-images.githubusercontent.com/41844788/174453032-d7b09ae8-d688-44a1-a7dc-2b7800299159.png)
-
-Assim, se a quantidade de metros informada é maior que a média dos raios, a quantidade de dígitos é dada pela quantidade de dígitos da célula no nível menor. Caso contrário, é dada pela quantidade de dígitos da célula no nível maior.
