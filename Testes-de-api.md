@@ -133,7 +133,7 @@ json
   - https://osm.codes/CO-A-Itagui~JKRPV.json
   - https://osm.codes/CO-Itagui~JKRPV.json
 
-  - *https://osm.codes/CO-Itagui-C.json
+  - https://osm.codes/CO-Itagui-C.json
 
 - jurisdiction:
   - https://osm.codes/geo:iso_ext:CO-ANT-Itagui.json
@@ -159,6 +159,8 @@ in leaflet:
   - https://osm.codes/CO-ANT-Itagui~JKRPV
   - https://osm.codes/CO-A-Itagui~JKRPV
   - https://osm.codes/CO-Itagui~JKRPV
+
+  - https://osm.codes/CO-Itagui-C
 
 - jurisdiction
   - https://osm.codes/geo:iso_ext:CO-ANT-Itagui
