@@ -1,4 +1,6 @@
-Ver também https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade
+Ver também:
+- [Testes com a grade](https://github.com/osm-codes/CO_new/wiki/Testes-com-a-grade)
+- [Resolução e encurtamento de nomes das jurisdições](https://github.com/osm-codes/CO_new/wiki/Resolu%C3%A7%C3%A3o-e-encurtamento-de-nomes-das-jurisdi%C3%A7%C3%B5es)
 
 ## 
 Os _path_ não terminados em _.json_ exibem o retorno da api sobre um mapa de fundo, utilizando leaflet:
