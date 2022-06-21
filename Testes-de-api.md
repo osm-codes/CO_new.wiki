@@ -36,6 +36,7 @@ psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_a4a/pg_pubLib-v1/
 psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_a4a/pg_pubLib-v1/src/pubLib04-aggregate.sql
 psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05pgis-extraSRID.sql
 psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_a4a/pg_pubLib-v1/src/pubLib05hcode-encdec.sql
+psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_a4a/pg_pubLib-v1/src/pubLib06pgis-geoJSON.sql
 
 psql postgres://postgres@localhost/dl20t_osmcodes < /var/gits/_osmc/CO_new/src/gridLib.sql
 
