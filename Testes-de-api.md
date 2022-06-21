@@ -26,7 +26,7 @@ A interface no endereço https://osm.codes/view possui caixas para:
 ```sh
 pushd /var/gits/_osmc/CO_new  ; git pull ; popd
 pushd /var/gits/_a4a/pg_pubLib-v1  ; git pull ; popd
-psql postgres://postgres@localhost -c "CREATE DATABASE dl20t_osmcodco;"
+psql postgres://postgres@localhost -c "CREATE DATABASE dl20t_osmcodes;"
 
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib00-general.sql
 psql postgres://postgres@localhost/dl20t_osmcodco < /var/gits/_a4a/pg_pubLib-v1/src/pubLib01-array.sql
