@@ -53,6 +53,9 @@ sudo docker run --rm --net=host -p 3120:3120 \
 
 ou no docker docker-compose.yml:
 
+pushd /var/gits/_a4a/WS/src
+sudo docker-compose up pgrestDL20
+
 pgrestDL20:
 image: postgrest/postgrest:latest
 restart: unless-stopped
@@ -96,18 +99,7 @@ INSERT INTO libgrid_co.de_para(isolabel_ext,subprefix,prefix,subcells,geom) VALU
 A geometria foi populada com, por exemplo:
 
 ```sql
-UPDATE libgrid_co.de_para
-SET geom =
-(
-    SELECT ST_Intersection(
-        (str_ggeohash_draw_cell_bybox(libgrid_co.osmcode_decode_xybox('H'),true,9377)),
-        (SELECT geom
-        FROM ingest.vw01full_jurisdiction_geom g
-        WHERE lower(g.isolabel_ext) = lower('CO-DC-Bogota') AND jurisd_base_id = 170)
-    )
-)
-WHERE prefix= 'H' AND isolabel_ext = 'CO-DC-Bogota'
-;
+SELECT libgrid_co.update_de_para('CO-ANT-Medellin','8U');
 ```
 
 ## Exemplos
