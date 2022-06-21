@@ -133,7 +133,7 @@ json
   - https://osm.codes/CO-A-Itagui~JKRPV.json
   - https://osm.codes/CO-Itagui~JKRPV.json
 
-  - *https://osm.codes/CO-Itagui-C.json (não é decodificado. decidir o que fazer em casos como o de CO-BOY-Busbanza-C que retornaria mais de 1 célula.)
+  - *https://osm.codes/CO-Itagui-C.json
 
 - jurisdiction:
   - https://osm.codes/geo:iso_ext:CO-ANT-Itagui.json
