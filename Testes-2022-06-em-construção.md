@@ -17,21 +17,39 @@ limit 500
 WHERE km2 < 500
 ORDER BY 4;
 
------
+-------lixo
 SELECT osm_id, isolabel_ext, name, km2, round(sqrt(km2),1) as side,
        -- 0.00045º is about 50m, so 1 m is 0.000009º
-       round(shape_descr[1]/0.000009)/1000 as "L_estim_km", round(shape_descr[2]/0.000009)/1000  as "H_estim_km",
-       round( abs( shape_descr[1] -  shape_descr[2] )/0.000009 )/1000 as dif
+       -- round(shape_descr[1]/0.000009)/1000 as "L_estim_km", round(shape_descr[2]/0.000009)/1000  as "H_estim_km",
+       round( abs( shape_descr[1] -  shape_descr[2] )/0.000009 )/1000 as lh_diff,
+       shape_descr[6] as lh_diff_err
 FROM (
   SELECT osm_id, isolabel_ext, name,
          round(st_area(geom,true)/1000000.0) as km2,
-         shapedescr_sizes(geom,6,100) as shape_descr
+         shapedescr_sizes(geom,6,50) as shape_descr
   FROM optim.vw01full_jurisdiction_geom
   WHERE isolabel_ext like 'CO-%-%'
 limit 500
 ) t
 WHERE km2 < 500
 ORDER BY 4;
+-- bom:
+SELECT osm_id, isolabel_ext, name, km2, round(sqrt(km2),1) as side,
+       -- 0.00045º is about 50m, so 1 m is 0.000009º (equator) .. or 0.000012º (near)
+       --round(shape_descr[1]/0.000009)/1000 as "L_estim_km", round(shape_descr[2]/0.000009)/1000  as "H_estim_km",
+       round( abs( shape_descr[1] -  shape_descr[2] )/0.000012 )/1000 as fator_alongamento 
+         -- fator menor que 2 cabe num quadrado, portanto não precisa indexar, maior requer retangulo longo
+FROM (                              
+  SELECT osm_id, isolabel_ext, name,
+         round(st_area(geom,true)/1000000.0) as km2,
+         shapedescr_sizes(geom,6,50) as shape_descr
+  FROM optim.vw01full_jurisdiction_geom
+  WHERE isolabel_ext like 'CO-%-%'
+limit 500                         
+) t
+WHERE km2 < 500
+ORDER BY 6;
+
 ```
 ------
 
