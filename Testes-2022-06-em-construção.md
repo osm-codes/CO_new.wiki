@@ -149,4 +149,33 @@ CREATE FUNCTION shapedescr_sizes(
     return ret;
   END
 $f$ LANGUAGE plpgsql IMMUTABLE;
+
+-- Falta gerar simplify, senão, se a razão de st_perimeter/sqrt(area) muito grande, descartar
+
+DROP VIEW IF EXISTS vw03prepare_jurisdiction_shapemetrics;
+CREATE VIEW vw03prepare_jurisdiction_shapemetrics AS
+ SELECT osm_id, isolabel_ext, name, km2, round(sqrt(km2),1) as side,
+       round( (abs( shape_descr[1] -  shape_descr[2] )/0.000012)/sqrt(km2) )/1000 as fator_alongamento
+       -- fator menor que 2 cabe num quadrado, portanto não precisa indexar, maior requer retangulo longo
+ FROM (                              
+   SELECT osm_id, isolabel_ext, name,
+          round(st_area(geom,true)/1000000.0) as km2,
+          shapedescr_sizes(ST_SimplifyPreserveTopology(geom,0.0001),6,50) as shape_descr -- testar fator simplify conforme sqrt(area)
+          -- shapedescr_sizes(geom,6,50) as shape_descr
+   FROM optim.vw01full_jurisdiction_geom
+   -- WHERE isolabel_ext like 'CO-%-%'
+ ) t
+ WHERE shape_descr[6]=0 -- no error
+ -- ORDER BY 6
+;
 ```
+-- depect
+SELECT * 
+FROM  vw03prepare_jurisdiction_shapemetrics 
+WHERE isolabel_ext like 'BR-%-%'
+ORDER BY fator_alongamento;
+
+
+-- cidade com buraco, BR-SP-AmericoCampos
+-- cidade com ilhas, Angra e BR-MA-Cururupu
+-- 
