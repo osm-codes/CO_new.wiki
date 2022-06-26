@@ -154,22 +154,33 @@ $f$ LANGUAGE plpgsql IMMUTABLE;
 
 DROP VIEW IF EXISTS vw03prepare_jurisdiction_shapemetrics;
 CREATE VIEW vw03prepare_jurisdiction_shapemetrics AS
- SELECT osm_id, isolabel_ext, name, km2, round(sqrt(km2),1) as side,
+ SELECT osm_id, isolabel_ext, name, km2, side,  shape_descr[1] as "L_estim",  shape_descr[2] as "H_estim",  
        round( (abs( shape_descr[1] -  shape_descr[2] )/0.000012)/sqrt(km2) )/1000 as fator_alongamento
        -- fator menor que 2 cabe num quadrado, portanto não precisa indexar, maior requer retangulo longo
- FROM (                              
+ FROM (
    SELECT osm_id, isolabel_ext, name,
-          round(st_area(geom,true)/1000000.0) as km2,
-          shapedescr_sizes(ST_SimplifyPreserveTopology(geom,0.0001),6,50) as shape_descr -- testar fator simplify conforme sqrt(area)
-          -- shapedescr_sizes(geom,6,50) as shape_descr
-   FROM optim.vw01full_jurisdiction_geom
-   -- WHERE isolabel_ext like 'CO-%-%'
- ) t
+          round(area_m/1000000.0) as area_km2,  round( SQRT(area_m)/1000.0, 1) as side_estim_km,
+          shapedescr_sizes( ST_SimplifyPreserveTopology(geom,sqrt(area_sr)/100),   6,  50) as shape_descr
+    FROM (
+        SELECT *, st_area(geom,true) area_m, st_area(geom) area_sr
+        FROM optim.vw01full_jurisdiction_geom
+      ) t0
+ ) t1
  WHERE shape_descr[6]=0 -- no error
- -- ORDER BY 6
 ;
 
 ----------------
+
+
+SELECT * 
+FROM  vw03prepare_jurisdiction_shapemetrics 
+WHERE isolabel_ext like 'CO-%-%'
+ORDER BY fator_alongamento;
+
+-- cidade com buraco, BR-SP-AmericoCampos
+-- cidade com ilhas, Angra e BR-MA-Cururupu
+-- cidade cumprida e tripla, CO-SAN-Bolivar
+-- ilha cumprida
 
 SELECT percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY side_km ) as pctl_km,
        percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY side_sr ) as pctl_sr
@@ -178,16 +189,25 @@ FROM (
    FROM (
      SELECT *, st_area(geom,true) area_m, st_area(geom) area_sr
      FROM optim.vw01full_jurisdiction_geom
-     WHERE isolabel_ext LIKE 'BR-%-%'
+     WHERE isolabel_ext LIKE 'CO-%-%'
    ) t0
 ) t1;
+--  {11,17,29} | {0.09622716322512577,0.1512119661828048,0.2609566307659378}  -- 0.10 , 0.15 , 0.26
 
-SELECT * 
-FROM  vw03prepare_jurisdiction_shapemetrics 
-WHERE isolabel_ext like 'BR-%-%'
-ORDER BY fator_alongamento;
 
--- cidade com buraco, BR-SP-AmericoCampos
--- cidade com ilhas, Angra e BR-MA-Cururupu
--- 
+SELECT percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY side ) as pctl_side_km,
+       percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY fator_alongamento ) as pctl_fator_alongamento
+FROM vw03prepare_jurisdiction_shapemetrics
+WHERE isolabel_ext LIKE 'CO-%-%';
+--  {10.7,16.7,28.8} | {1.157,1.567,2.034} 500
+--  {10.7,16.7,28.8} | {1.085,1.458,1.915} 100
+ {10.7,17.1,29.1} | {0.739,1.092,1.514}
+
+--  {10.7,16.7,28.8} | {1.177,1.58,2.074}  1500
+--    {10.7,17.1,29.1} | {0.739,1.092,1.514}
+
+
 ```
+
+Ver lix em base teste do QGIS
+
