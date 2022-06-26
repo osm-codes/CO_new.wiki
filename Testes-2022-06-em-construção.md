@@ -168,14 +168,26 @@ CREATE VIEW vw03prepare_jurisdiction_shapemetrics AS
  WHERE shape_descr[6]=0 -- no error
  -- ORDER BY 6
 ;
-```
--- depect
+
+----------------
+
+SELECT percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY side_km ) as pctl_km,
+       percentile_disc( array[0.2, 0.5, 0.8] ) WITHIN GROUP ( ORDER BY side_sr ) as pctl_sr
+FROM (
+   SELECT round(area_m/1000000.0) as km2, round(sqrt(area_m)/1000) as side_km, sqrt(area_sr) as side_sr         
+   FROM (
+     SELECT *, st_area(geom,true) area_m, st_area(geom) area_sr
+     FROM optim.vw01full_jurisdiction_geom
+     WHERE isolabel_ext LIKE 'BR-%-%'
+   ) t0
+) t1;
+
 SELECT * 
 FROM  vw03prepare_jurisdiction_shapemetrics 
 WHERE isolabel_ext like 'BR-%-%'
 ORDER BY fator_alongamento;
 
-
 -- cidade com buraco, BR-SP-AmericoCampos
 -- cidade com ilhas, Angra e BR-MA-Cururupu
 -- 
+```
