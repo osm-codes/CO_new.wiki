@@ -154,4 +154,4 @@ Conforme a imagem (reparar nos layer habilitados no qgis):
 Assim **4194304,1048576** é o canto inferior esquerdo do grid atualmente utilizado na Colômbia.
 
 
-
+## shift no grid atual
