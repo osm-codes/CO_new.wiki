@@ -155,3 +155,61 @@ Assim **4194304,1048576** é o canto inferior esquerdo do grid atualmente utiliz
 
 
 ## shift no grid atual
+
+Utilizando como referencia **4174304,1038576** ao invés de **4194304,1048576**, ou seja um deslocamento de 20km para à esquerda e 10km para à baixo, foi possível eliminar a necessidade de três células, mantendo mais de 1km de espaço entre a fronteira e os lados das células.
+
+Imagem com o novo grid, com canto inferior esquerdo igual à **4174304,1038576** e indexado com números inteiros da esquerda para a direita e de baixo para cima:
+![Captura de tela de 2022-06-29 18-29-04](https://user-images.githubusercontent.com/41844788/176549180-c821477a-48bf-4799-a363-36a15f2c7324.png)
+
+
+
+Imagem com células cobrindo a parte continental, indexados com o alfabeto `0123456789BCDFGHJKLMNPQRSTUVWXYZ` de cima para baixo e da esquerda para direita e sendo exibidas sobre o novo grid:
+
+![Captura de tela de 2022-06-29 18-29-57](https://user-images.githubusercontent.com/41844788/176549160-3517f2d7-c1c4-4741-8d13-f76778f0a6f3.png)
+
+
+
+
+Imagem com as células L0 que cobrem a parte continental utilizando como referencia o ponto **4194304,1048576**:
+
+![Captura de tela de 2022-06-29 18-30-57](https://user-images.githubusercontent.com/41844788/176549128-bd2c8ca3-38e6-4a15-aa41-d605bceca597.png)
+
+Notar que foram suprimidas as células 2, T e X.
+
+No entanto, a exclusão da célula 2 implica na não cobertura de áreas de parques nacionais. Decidir se isso é conveniente. Notar que isso aconteceu porque as areas desses parques nacionais não fazem parte da geometria da jurisdição que possuímos na base de dados.
+![Captura de tela de 2022-06-29 18-42-17](https://user-images.githubusercontent.com/41844788/176550420-d2b97408-0607-40f0-82d3-945716078bfb.png)
+
+
+
+A visualização do novo grid e da nova cobertura foram geradas com:
+```sql
+-- matriz retangular com 6 colunas e 8 linhas.
+-- referencia: centro da célula inferior esquerda,
+-- nível: l0 262144 metros
+DROP VIEW IF EXISTS tmp.grid_co_new;
+CREATE VIEW tmp.grid_co_new AS
+  SELECT index, tmp.geom_from_ij(index,array[4174304,1038576],262144,9377,6) AS geom
+  FROM generate_series(0,47) AS index
+;
+
+DROP TABLE tmp.L0_cell262km_new;
+CREATE TABLE tmp.L0_cell262km_new AS
+SELECT r.gid,
+       r.index,
+       s.gid_code,
+       ('{"0": "00", "1": "01", "2": "02", "3": "03", "4": "04", "5": "05", "6": "06", "7": "07", "8": "08", "9": "09", "B": "0a", "C": "0b", "D": "0c", "F": "0d", "G": "0e", "H": "0f", "J": "10", "K": "11", "L": "12", "M": "13", "N": "14", "P": "15", "Q": "16", "R": "17", "S": "18", "T": "19", "U": "1a", "V": "1b", "W": "1c", "X": "1d", "Y": "1e", "Z": "1f"}'::jsonb)->>s.gid_code AS gid_code_hex,
+       r.bbox,
+       r.geom
+FROM
+(
+  SELECT ROW_NUMBER() OVER(ORDER BY index/6 DESC, index%6 ASC) as gid,
+         libgrid_co.cellGeom_to_bbox(geom) AS bbox,
+         index,
+         geom
+  FROM tmp.grid_co_new
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM fdw_jurisdiction_geom WHERE isolabel_ext='CO') )
+       AND index <> 42   -- remove island
+) r, LATERAL (SELECT libgrid_co.digitVal_to_digit(gid::int) AS gid_code) AS s
+;
+```
+
