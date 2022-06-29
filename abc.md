@@ -184,7 +184,7 @@ No entanto, a exclusão da célula 2 implica na não cobertura de áreas de parq
 A visualização do novo grid e da nova cobertura foram geradas com:
 ```sql
 -- matriz retangular com 6 colunas e 8 linhas.
--- referencia: centro da célula inferior esquerda,
+-- referencia: canto inferior esquerdo,
 -- nível: l0 262144 metros
 DROP VIEW IF EXISTS tmp.grid_co_new;
 CREATE VIEW tmp.grid_co_new AS
