@@ -219,9 +219,9 @@ FROM
 
 > Notar que foram suprimidas as células 2, T e X.
 
-Não é tão notável, qual o buffer que resta nas extremidades que antes invadiam esses quadrantes? A cada exclusão precisamos saber quanto de buffer estamos colocando em risco.
+Não é tão notável, **qual o buffer que resta** nas extremidades que antes invadiam esses quadrantes? 
 
-
+A cada exclusão precisamos saber quanto de buffer estamos colocando em risco. A análise acima está boa, mas **falta um resumo** destacando as perdas e ganhos.
 
 > No entanto, a exclusão da célula 2 implica na não-cobertura de áreas de parques nacionais. Decidir se isso é conveniente.
 
