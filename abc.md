@@ -213,3 +213,19 @@ FROM
 ;
 ```
 
+----------------------
+
+## Comentários
+
+> Notar que foram suprimidas as células 2, T e X.
+
+Não é tão notável, qual o buffer que resta nas extremidades que antes invadiam esses quadrantes? A cada exclusão precisamos saber quanto de buffer estamos colocando em risco.
+
+
+
+> No entanto, a exclusão da célula 2 implica na não-cobertura de áreas de parques nacionais. Decidir se isso é conveniente.
+
+Se é uma área de mar territorial, mais ainda uma área de proteção ambiental, não pode ser excluída. Vale manter em separado do continente (e representar como parte da "cobertura insular") para terem a liberdade de excluir de cartas ou articulações focadas na população, mas não exlcuir. 
+
+
+
