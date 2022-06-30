@@ -223,6 +223,8 @@ Não é tão notável, **qual o buffer que resta** nas extremidades que antes in
 
 A cada exclusão precisamos saber quanto de buffer estamos colocando em risco. A análise acima está boa, mas **falta um resumo** destacando as perdas e ganhos.
 
+Falta também a **visualização da cobertura reduzida**, destacando a nova cobertura **sem** as células eliminadas.
+
 > No entanto, a exclusão da célula 2 implica na não-cobertura de áreas de parques nacionais. Decidir se isso é conveniente.
 
 Se é uma área de mar territorial, mais ainda uma área de proteção ambiental, não pode ser excluída. Vale manter em separado do continente (e representar como parte da "cobertura insular") para terem a liberdade de excluir de cartas ou articulações focadas na população, mas não exlcuir. 
