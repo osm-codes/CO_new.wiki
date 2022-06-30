@@ -223,7 +223,10 @@ Não é tão notável, **qual o buffer que resta** nas extremidades que antes in
 
 A cada exclusão precisamos saber quanto de buffer estamos colocando em risco. A análise acima está boa, mas **falta um resumo** destacando as perdas e ganhos.
 
-Falta também a **visualização da cobertura reduzida**, destacando a nova cobertura **sem** as células eliminadas.
+Falta também a **visualização da cobertura reduzida**, destacando a nova cobertura **sem** as células eliminadas. 
+
+PS: se no estudo acima alguma imagem é resultado final, ideal que ofereça um título bem claro, curto e objetivo sobre a figura, por exemplo "Cobertura sem o X"... Melhor ainda, um resumo final com imagens pequenas e **devidamente recortadas**,  destacando as 2 ou mais alternativas (acima ainda não está claro quantas e quais) que o relatório oferece.
+
 
 > No entanto, a exclusão da célula 2 implica na não-cobertura de áreas de parques nacionais. Decidir se isso é conveniente.
 
