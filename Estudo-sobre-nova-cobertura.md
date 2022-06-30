@@ -57,10 +57,6 @@ CREATE FUNCTION tmp.xy_to_quadrante(xyd int[]) RETURNS int AS $wrap$
   SELECT tmp.xy_to_quadrante(xyd[1],xyd[2],xyd[3])
 $wrap$ LANGUAGE SQL IMMUTABLE;
 */
-
-CREATE VIEW tmp.jurisdiction_co AS
-SELECT * FROM fdw_jurisdiction_geom WHERE isolabel_ext='CO';
-
 ```
 
 ## Determinando a referencia da cobertura inicial utilizada
