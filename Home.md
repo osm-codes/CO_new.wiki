@@ -7,3 +7,5 @@ Lembretes:
 * [numéricos DANE complementares do ISO](http://www.antioquiadatos.gov.co/index.php/anuario-estadistico-de-antioquia-2017/1-2-2-division-politico-administrativa-de-colombia) ([cache da fonte](https://webcache.googleusercontent.com/search?q=cache:OMizBJSqsrIJ:https://geoportal.dane.gov.co/descargas/metadatos/historicos/archivos/Resumen_2011.xls+&cd=1&hl=en&ct=clnk&gl=br&client=ubuntu))
 
 [[Testes com a grade]]
+
+![image](https://user-images.githubusercontent.com/1651447/176572905-62662d51-18fc-4465-a91e-a9d8c165ef11.png)
