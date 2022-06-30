@@ -63,8 +63,7 @@ SELECT * FROM fdw_jurisdiction_geom WHERE isolabel_ext='CO';
 
 ```
 
-## Determinando a referencia do grid atual
-
+## Determinando a referencia da cobertura inicial utilizada
 
 Gerar um grid com _ST_SquareGrid_ com os [limites atuais da caixa](https://github.com/osm-codes/CO_new/issues/2), utilizando:
 
@@ -93,9 +92,7 @@ FROM (SELECT ST_DumpPoints(geom) AS dp FROM tmp.grid_co WHERE gid=1  ) t1
 ```
 produz um grid com canto inferior esquerdo `4194304, 1048576`, indicando que _ST_SquareGrid_ **não** gera um grid _inscrito_ no retângulo dado no _ST_MakeEnvelope_. Ele pode ser visto na imagem a seguir, com a jurisdição e as células L0 sobrepondo-o:
 
-![grid atual](https://user-images.githubusercontent.com/41844788/176498992-0b909ebc-71bd-4be9-8e21-ab170ae07bcc.png)
-
-
+<a href="https://user-images.githubusercontent.com/41844788/176498992-0b909ebc-71bd-4be9-8e21-ab170ae07bcc.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176498992-0b909ebc-71bd-4be9-8e21-ab170ae07bcc.png"></a>
 
 Por outro lado, um grid gerado com `tmp.geom_from_ij` e tendo como referencia `4304477,1089833` _não_ casa com o grid gerado em `tmp.grid_co`:
 
@@ -120,7 +117,8 @@ FROM (SELECT ST_DumpPoints(geom) AS dp FROM tmp.vw_grid_test1_co WHERE gid='00')
 (5 rows)
 ```
 Isso pode ser visto também na imagem:
-![Deslocamento entre grids](https://user-images.githubusercontent.com/41844788/176498889-1c217fa8-f17d-4902-b712-cfa275643fd0.png)
+
+<a href="https://user-images.githubusercontent.com/41844788/176498889-1c217fa8-f17d-4902-b712-cfa275643fd0.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176498889-1c217fa8-f17d-4902-b712-cfa275643fd0.png"></a>
 
 
 Já um grid gerado com `tmp.geom_from_ij` e tendo como referencia `4194304,1048576` **casa** com o grid gerado em `tmp.grid_co`:
@@ -146,39 +144,17 @@ FROM (SELECT ST_DumpPoints(geom) AS dp FROM tmp.vw_grid_test2_co WHERE gid='00')
 (5 rows)
 ```
 Conforme a imagem (reparar nos layer habilitados no qgis):
-![grid sobrepostos](https://user-images.githubusercontent.com/41844788/176498763-7a426442-8adb-473a-9225-7ee5cd4c9a9b.png)
+
+<a href="https://user-images.githubusercontent.com/41844788/176498763-7a426442-8adb-473a-9225-7ee5cd4c9a9b.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176498763-7a426442-8adb-473a-9225-7ee5cd4c9a9b.png"></a>
+
+Assim, **4194304,1048576** é o canto inferior esquerdo do grid inicialmente utilizado na Colômbia.
 
 
+## Nova cobertura
 
+Referencia: **4180000,1035500** (canto inferior esquerdo)
 
-Assim **4194304,1048576** é o canto inferior esquerdo do grid atualmente utilizado na Colômbia.
-
-
-## shift no grid atual
-
-Utilizando como referencia **4174304,1038576** ao invés de **4194304,1048576**, ou seja um deslocamento de 20km para à esquerda e 10km para à baixo, foi possível eliminar a necessidade de três células, mantendo mais de 1km de espaço entre a fronteira e os lados das células.
-
-Imagem com o novo grid, com canto inferior esquerdo igual à **4174304,1038576** e indexado com números inteiros da esquerda para a direita e de baixo para cima:
-![Captura de tela de 2022-06-29 18-29-04](https://user-images.githubusercontent.com/41844788/176549180-c821477a-48bf-4799-a363-36a15f2c7324.png)
-
-
-
-Imagem com células cobrindo a parte continental, indexados com o alfabeto `0123456789BCDFGHJKLMNPQRSTUVWXYZ` de cima para baixo e da esquerda para direita e sendo exibidas sobre o novo grid:
-
-![Captura de tela de 2022-06-29 18-29-57](https://user-images.githubusercontent.com/41844788/176549160-3517f2d7-c1c4-4741-8d13-f76778f0a6f3.png)
-
-
-
-
-Imagem com as células L0 que cobrem a parte continental utilizando como referencia o ponto **4194304,1048576**:
-
-![Captura de tela de 2022-06-29 18-30-57](https://user-images.githubusercontent.com/41844788/176549128-bd2c8ca3-38e6-4a15-aa41-d605bceca597.png)
-
-Notar que foram suprimidas as células 2, T e X.
-
-No entanto, a exclusão da célula 2 implica na não cobertura de áreas de parques nacionais. Decidir se isso é conveniente. Notar que isso aconteceu porque as areas desses parques nacionais não fazem parte da geometria da jurisdição que possuímos na base de dados.
-![Captura de tela de 2022-06-29 18-42-17](https://user-images.githubusercontent.com/41844788/176550420-d2b97408-0607-40f0-82d3-945716078bfb.png)
-
+Células removidas: T e X (da cobertura antiga)
 
 
 A visualização do novo grid e da nova cobertura foram geradas com:
@@ -188,7 +164,7 @@ A visualização do novo grid e da nova cobertura foram geradas com:
 -- nível: l0 262144 metros
 DROP VIEW IF EXISTS tmp.grid_co_new;
 CREATE VIEW tmp.grid_co_new AS
-  SELECT index, tmp.geom_from_ij(index,array[4174304,1038576],262144,9377,6) AS geom
+  SELECT index, tmp.geom_from_ij(index,array[4180000,1035500],262144,9377,6) AS geom
   FROM generate_series(0,47) AS index
 ;
 
@@ -207,11 +183,39 @@ FROM
          index,
          geom
   FROM tmp.grid_co_new
-  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM fdw_jurisdiction_geom WHERE isolabel_ext='CO') )
-       AND index <> 42   -- remove island
+  WHERE (ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM fdw_jurisdiction_geom WHERE isolabel_ext='CO') )
+       AND index <> 42)   -- remove island
+       OR index = 37
 ) r, LATERAL (SELECT libgrid_co.digitVal_to_digit(gid::int) AS gid_code) AS s
 ;
 ```
+
+Nova cobertura:
+
+<a href="https://user-images.githubusercontent.com/41844788/176753413-045d30dd-82aa-47f0-8b51-744d4d479505.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176753413-045d30dd-82aa-47f0-8b51-744d4d479505.png"></a>
+
+Detalhe do buffer na célula **C**:
+
+<a href="https://user-images.githubusercontent.com/41844788/176753071-926333dd-b581-4f5e-a58f-0ce4804519a6.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176753071-926333dd-b581-4f5e-a58f-0ce4804519a6.png"></a>
+
+
+Detalhe do buffer na célula **N**:
+
+<a href="https://user-images.githubusercontent.com/41844788/176753066-9f9e46ed-2402-4359-a8d4-8301fa38c0ad.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176753066-9f9e46ed-2402-4359-a8d4-8301fa38c0ad.png"></a>
+
+
+
+Comparativo com a cobertura antiga:
+
+<a href="https://user-images.githubusercontent.com/41844788/176760566-546e5d96-a71a-439e-a7ea-27ae446ad94f.png"><img align="center" width="320" src="https://user-images.githubusercontent.com/41844788/176760566-546e5d96-a71a-439e-a7ea-27ae446ad94f.png"></a>
+
+
+
+
+
+
+
+
 
 ----------------------
 
