@@ -3,7 +3,20 @@ Ver também:
 - [Resolução e encurtamento de nomes das jurisdições](https://github.com/osm-codes/CO_new/wiki/Resolu%C3%A7%C3%A3o-e-encurtamento-de-nomes-das-jurisdi%C3%A7%C3%B5es)
 - [Correspondecia entre nome do municipio e isolabel_ext](https://github.com/osm-codes/CO_new/wiki/Correspondecia-entre-nome-do-municipio-e-isolabel_ext)
 
-## 
+## Testes principais
+
+Cada um dos links abaixo precisa resultar em uma reação diferente em *OSM.CODES*, e todos precisam funcionar **SEMPRE**:
+
+* https://osm.codes/co-ANT-Itagui
+* https://osm.codes/BR-SP-Campinas
+* https://osm.codes/FR
+* https://osm.codes/US
+* https://osm.codes/CO~HW
+* https://osm.codes/CO+123
+* ...
+
+## Demais teste
+
 Os _path_ não terminados em _.json_ exibem o retorno da api sobre um mapa de fundo, utilizando leaflet:
 - encode: `https://osm.codes/geo:lat,lng(;u=meters)?(.json)?`
   
