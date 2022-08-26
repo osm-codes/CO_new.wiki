@@ -1,3 +1,6 @@
+Ver na dl03t_main.
+
+
 ```
 DROP TABLE tmp_orig.uuee_acer;
 CREATE TABLE tmp_orig.uuee_acer
