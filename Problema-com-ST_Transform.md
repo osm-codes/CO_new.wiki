@@ -58,10 +58,6 @@ $f$ LANGUAGE SQL IMMUTABLE;
 COMMENT ON FUNCTION libosmcodes.osmcode_decode_table(text,text,int,boolean)
   IS 'Decodes list of geocodes.'
 ;
-
-SELECT DISTINCT code, baseh_to_vbit(code,16) AS codebits
-      FROM regexp_split_to_table('A0G,A1G,A4G,A5G,D',',') code
-      
       
 -- geometrias no srid original
 CREATE table  teste.celulasbasesridoriginal2 AS
