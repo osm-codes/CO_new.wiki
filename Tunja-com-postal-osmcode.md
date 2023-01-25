@@ -1,5 +1,8 @@
 Principais comando usados para acrescentar uma _chave_ com um valor gerado no Postgresql e retornar geojson novamente. Notar as opções para preservar _fid_ e _case_.
 
+Documentação _ogr2ogr_: https://gdal.org/programs/ogr2ogr.html.
+
+
 ```sh
 unzip Geojson.zip
 
