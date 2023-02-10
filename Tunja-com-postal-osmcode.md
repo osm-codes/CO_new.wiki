@@ -30,7 +30,7 @@ zip -r Geojson_con_postal_code.zip Geojson
 
 Retornar um shapefile com um atributo adicional com valor calculado pelo PG, a partir de um arquivo json.
 
-Notar alterar no nome do FID.
+Notar alteração no nome do FID.
 
 ```sql
 DROP TABLE "Consolidado_total_rural_2023" ;
