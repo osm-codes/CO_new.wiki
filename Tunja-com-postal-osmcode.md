@@ -67,9 +67,12 @@ rm -rf Consolidado_total_rural_2023_con_osmcode/
 
 Passos utilizados na inserção de osmcode em camadas de um arquivo gdb.
 
-Arquivo original Consolidado.gdb.zip
+**Arquivo original**: Consolidado.gdb.zip
 
-Arquivo retornado: consolidado.zip contendo shapefile para cada uma das camadas constantes no arquivo original.
+**Arquivo retornado**: consolidado.zip contendo shapefile para cada uma das camadas constantes no arquivo original.
+
+
+Infos do arquivo original:
 
 ```sh
 ogrinfo Consolidado180323.gdb.zip 
