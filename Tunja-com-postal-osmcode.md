@@ -67,9 +67,9 @@ rm -rf Consolidado_total_rural_2023_con_osmcode/
 
 Passos utilizados na inserção de osmcode em camadas de um arquivo gdb.
 
-**Arquivo original**: Consolidado.gdb.zip
+**Arquivo original**: _Consolidado.gdb.zip_
 
-**Arquivo retornado**: consolidado.zip contendo shapefile para cada uma das camadas constantes no arquivo original.
+**Arquivo retornado**: _consolidado.zip_ contendo _shapefile_ para cada uma das camadas constantes no arquivo original.
 
 
 Infos do arquivo original:
@@ -107,18 +107,19 @@ Group Topologia:
   Layer: Consolidado_V2_2022 (Point)
 ```
 
-Criação de schema para importar dados:
+Criação de _schema_ para importar dados:
 
 ```sh
 psql postgres://postgres@localhost/dl03t_main -c"DROP SCHEMA IF EXISTS abc123 CASCADE; CREATE SCHEMA abc123;"
 ```
 
 Importação de dados:
+
 ```sh
 sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr -progress -overwrite -lco SCHEMA=abc123 -lco GEOMETRY_NAME=geometry -lco LAUNDER=NO -f "PostgreSQL" PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " /tmp/Consolidado.gdb
 ```
 
-Adição de coluna para armazenar osmcode:
+Adição de coluna para armazenar _osmcode_:
 
 ```sh
 psql postgres://postgres@localhost/dl03t_main -c" \
@@ -150,7 +151,7 @@ ALTER TABLE abc123.\"Export_Output_2\" ADD COLUMN osmcode TEXT DEFAULT NULL; \
 ALTER TABLE abc123.\"Consolidado_V2_2022\" ADD COLUMN osmcode TEXT DEFAULT NULL;"
 ```
 
-Adição de osmcode a coluna criada anteriormente:
+Adição de _osmcode_ a coluna criada anteriormente:
 
 ```sql
 UPDATE abc123."Veredas_1081" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
@@ -200,7 +201,7 @@ UPDATE abc123."Consolidado_V2_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(
 ```
 
 
-Após a adição do osmcode, passamos para exportar os dados no formato original gdb. Porém, com a instalação atual da GDAL ([ver](https://gis.stackexchange.com/questions/165305/how-to-export-esri-geodatabase-format-gdb-from-postgis)), aparentemente não temos suporte ao drive fileGDB. Com isso não podemos escrever arquivos gdb. Assim, se optou por gerar shapefiles para cada uma das camadas do arquivo original da seguinte forma:
+Após a adição do _osmcode_, passamos para exportar os dados no formato original _gdb_. Porém, com a instalação atual da GDAL ([ver](https://gis.stackexchange.com/questions/165305/how-to-export-esri-geodatabase-format-gdb-from-postgis)), aparentemente não temos suporte ao _drive_ _fileGDB_. Com isso não podemos escrever arquivos _gdb_. Assim, se optou por gerar _shapefile_ para cada uma das camadas do arquivo original da seguinte forma (output dos comando omitida):
 
 ```sh
 sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Veredas_1081.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Veredas_1081"
@@ -264,5 +265,6 @@ Warning 6: Normalized/laundered field name: 'Ya_existente' to 'Ya_existen'
 0...10...20...30...40...50...60...70...80...90...100 - done.
 ```
 
-É importante salientar que se utilizou ogr2ogr pela facilidade de gerar os arquivos dada a urgencia da demanda. No entanto, seria melhor usar pgsql2shp para tal finalidade.
+É importante salientar que se utilizou _ogr2ogr_ pela facilidade de gerar os arquivos dada a _urgencia da demanda_. No entanto, seria melhor usar _pgsql2shp_ para tal finalidade.
 
+Outro observação importante é que para camadas com polígonos foi obtido o _osmcode_ a partir do ponto _ST_PointOnSurface(geometry)_.
