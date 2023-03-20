@@ -196,6 +196,69 @@ UPDATE abc123."Consolidado_V1_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(
 UPDATE abc123."Consolidado_V2_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(ST_SetSRID(ST_MakePoint("X_LONG","Y_LAT"),4686),9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
 ```
 
-Com a instalação atual da GDAL, não temos suporte ao drive fileGDB. Com isso não podemos escrever arquivos gdb. Assim, para gerar shapefiles para cada uma das camadas do arquivo original:
+
+Com a instalação atual da GDAL (ver ), não temos suporte ao drive fileGDB. Com isso não podemos escrever arquivos gdb. Assim, se optou por gerar shapefiles para cada uma das camadas do arquivo original da seguinte forma:
+
+```sh
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Veredas_1081.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Veredas_1081"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Veredas_2547.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Veredas_2547"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_TrasdelAlto_530.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_TrasdelAlto_530"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_TrasDelAlto_449.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_TrasDelAlto_449"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Pirigua709.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Pirigua709"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_V1_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_V1_2022"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_V3_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_V3_2022"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_TrasDelAlto_449_N8.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_TrasDelAlto_449_N8"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Runta_1125_N0.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Runta_1125_N0"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Runta_444_N7.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Runta_444_N7"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Pirgua_1413_N0.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Pirgua_1413_N0"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Pirgua_319_N6.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Pirgua_319_N6"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_LaLajita_67_N5.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_LaLajita_67_N5"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_LaHoya_192_N4.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_LaHoya_192_N4"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Porvenir_169_N3.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Porvenir_169_N3"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_ChorroBlanco_247_N2.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_ChorroBlanco_247_N2"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Vereda_Baron_1172_N1.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Vereda_Baron_1172_N1"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Posibles_puntos_nulos_v2.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Posibles_puntos_nulos_v2"
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_V2_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_V2_2022"
+```
+
+A geração de algumas camadas gerou avisos e normalizações em campos. Para essas, é exibido o output da linha de comando a seguir:
+
+```sh
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_Insumo_rural_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_Insumo_rural_2022"
+Warning 6: Normalized/laundered field name: 'Verificacion' to 'Verificaci'
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_Resultado_rural_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_Resultado_rural_2022"
+Warning 6: Normalized/laundered field name: 'Verificacion' to 'Verificaci'
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Posibles_puntos_nulos.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Posibles_puntos_nulos"
+Warning 6: Normalized/laundered field name: 'Verificacion' to 'Verificaci'
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_Resultado_rural_2022_2.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_Resultado_rural_2022_2"
+Warning 1: The output driver does not natively support DateTime type for field Anio_registro. Misconversion can happen. -mapFieldType can be used to control field type conversion.
+Warning 6: Normalized/laundered field name: 'Anio_registro' to 'Anio_regis'
+Warning 6: Field Anio_regis create as date field, though DateTime requested.
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_Resultado_rural_2022_final.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_Resultado_rural_2022_final"
+Warning 1: The output driver does not natively support DateTime type for field Fecha_actualizacion. Misconversion can happen. -mapFieldType can be used to control field type conversion.
+Warning 6: Normalized/laundered field name: 'Fecha_actualizacion' to 'Fecha_actu'
+Warning 6: Field Fecha_actu create as date field, though DateTime requested.
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Export_Output.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Export_Output"
+Warning 1: The output driver does not natively support DateTime type for field fecha_log. Misconversion can happen. -mapFieldType can be used to control field type conversion.
+Warning 6: Field fecha_log create as date field, though DateTime requested.
+Warning 6: Normalized/laundered field name: 'Shape_Length' to 'Shape_Le_2'
+0...10...20...30...40...50...60...70...80...90...100 - done.
+
+sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Export_Output_2.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Export_Output_2"
+Warning 1: The output driver does not natively support DateTime type for field Fecha_actu. Misconversion can happen. -mapFieldType can be used to control field type conversion.
+Warning 6: Field Fecha_actu create as date field, though DateTime requested.
+Warning 6: Normalized/laundered field name: 'Ya_existente' to 'Ya_existen'
+0...10...20...30...40...50...60...70...80...90...100 - done.
+```
 
 
