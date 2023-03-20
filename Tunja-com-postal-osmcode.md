@@ -179,8 +179,8 @@ UPDATE abc123."Vereda_TrasdelAlto_530" SET osmcode=REPLACE(((osmc.encode_postal_
 Os seguinte comandos
 
 ```sql
-*UPDATE abc123."Consolidado_V1_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
-*UPDATE abc123."Consolidado_V2_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
+UPDATE abc123."Consolidado_V1_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
+UPDATE abc123."Consolidado_V2_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
 ```
 
 retornaram o erro:
@@ -189,7 +189,7 @@ retornaram o erro:
 ERROR:  transform: Invalid coordinate (2049)
 ```
 
-por isso, foram utilizados "X_LONG","Y_LAT" no lugar de "geometry", como mostram os comandos a seguir:
+por isso, foram utilizados "X_LONG" e"Y_LAT" no lugar de "geometry", como mostram os comandos a seguir:
 
 ```sql
 UPDATE abc123."Consolidado_V1_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(ST_Transform(ST_SetSRID(ST_MakePoint("X_LONG","Y_LAT"),4686),9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-BOY-Tunja~','15001-');
@@ -197,7 +197,7 @@ UPDATE abc123."Consolidado_V2_2022" SET osmcode=REPLACE(((osmc.encode_postal_co(
 ```
 
 
-Com a instalação atual da GDAL (ver ), não temos suporte ao drive fileGDB. Com isso não podemos escrever arquivos gdb. Assim, se optou por gerar shapefiles para cada uma das camadas do arquivo original da seguinte forma:
+Após a adição do osmcode, passamos para exportar os dados no formato original gdb. Porém, com a instalação atual da GDAL ([ver](https://gis.stackexchange.com/questions/165305/how-to-export-esri-geodatabase-format-gdb-from-postgis)), aparentemente não temos suporte ao drive fileGDB. Com isso não podemos escrever arquivos gdb. Assim, se optou por gerar shapefiles para cada uma das camadas do arquivo original da seguinte forma:
 
 ```sh
 sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Veredas_1081.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Veredas_1081"
@@ -221,7 +221,7 @@ sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -p
 sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_V2_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_V2_2022"
 ```
 
-A geração de algumas camadas gerou avisos e normalizações em campos. Para essas, é exibido o output da linha de comando a seguir:
+Em alguns casos, a geração de camadas gerou avisos e normalizações em campos. Para esses casos é exibido o output da linha de comando a seguir:
 
 ```sh
 sudo docker run --rm --network host -v /tmp/sandbox/a:/tmp osgeo/gdal ogr2ogr -progress -f "ESRI Shapefile" /tmp/Consolidado_Insumo_rural_2022.shp PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " abc123."Consolidado_Insumo_rural_2022"
