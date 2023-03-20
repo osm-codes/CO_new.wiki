@@ -264,4 +264,5 @@ Warning 6: Normalized/laundered field name: 'Ya_existente' to 'Ya_existen'
 0...10...20...30...40...50...60...70...80...90...100 - done.
 ```
 
+É importante salientar que se utilizou ogr2ogr pela facilidade de gerar os arquivos dada a urgencia da demanda. No entanto, seria melhor usar pgsql2shp para tal finalidade.
 
