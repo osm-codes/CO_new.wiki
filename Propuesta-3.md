@@ -66,6 +66,7 @@ Issues e wiki's relacionadas ao assunto:
 - https://github.com/osm-codes/CO_new/wiki/Estudo-sobre-nova-cobertura
 - https://github.com/osm-codes/CO_new/issues/6
 
+- https://github.com/osm-codes/CO_new/issues/21
 
 ## Considerando ilhas + parte continental:
 
