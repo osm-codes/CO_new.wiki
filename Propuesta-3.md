@@ -116,3 +116,43 @@ FROM
 ) r
 ;
 ```
+
+## Curva-Z
+
+Atribuição de códigos de baixo pra cima e da esquerda para direita. Ainda, usando [curva-Z](https://en.wikipedia.org/wiki/Z-order_curve) dentro do possível.
+
+![n2_zorder](https://user-images.githubusercontent.com/41844788/228060636-db7766cb-d39f-451f-a99f-d569333ee679.png)
+
+Referencia para ordenação:
+
+![WhatsApp Image 2023-03-27 at 19 24 26](https://user-images.githubusercontent.com/41844788/228060660-fd33c8b5-1507-4f93-b3a4-5f51bcdc4d28.jpeg)
+
+SQL para gerar:
+
+```sql
+DROP VIEW IF EXISTS newgridco.ilha_L0cover_cell512km_new;
+CREATE VIEW newgridco.ilha_L0cover_cell512km_new AS
+SELECT gid-1 AS gid,
+       ij,
+       ij_int,
+       x,
+       y AS base16h,
+       -- lower(vbit_to_baseh((gid-1)::bit(4),16,0)) AS base16h,
+       geom
+FROM
+(
+  SELECT ROW_NUMBER() OVER(ORDER BY ij_int/10 ASC, ij_int%10 ASC) as gid,
+         ij,
+         ij_int,
+         geom
+  FROM newgridco.ilha_grid_co
+  WHERE ST_Intersects(geom, (SELECT ST_Transform(geom,9377) FROM newgridco.jurisd WHERE isolabel_ext='CO') )
+) r
+LEFT JOIN
+(SELECT * FROM unnest(
+array['02','03','10','11','12','13','20','21','22','23','30','31','32','40','41'],
+array['8','a','1','3','9','b','4','6','c','e','5','7','d','0','2']
+)) t(x,y)
+ON t.x = r.ij
+;
+```
