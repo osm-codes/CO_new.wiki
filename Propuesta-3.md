@@ -165,12 +165,28 @@ Atribuição de códigos de baixo pra cima e da esquerda para direita. Ainda, us
 
 ![n2_zorder_eez](https://user-images.githubusercontent.com/41844788/228346926-4e5f528f-36e8-46ee-b72c-28ea8342829f.png)
 
+Versão destacando a cobertura continental:
+
+![n2_zorder_eez_](https://user-images.githubusercontent.com/41844788/228355864-2d5a8918-9f28-48ae-a49b-284f35b06d6f.png)
+
 
 Passos usados pra gerar:
 
+Query para https://overpass-turbo.eu/
+
+```
+//BBOX - ZEEs da Colômbia
+[out:json][timeout:25];
+(
+  rel[boundary=maritime][border_type=eez]["name" ~ "Colombia|Brasil|Uruguay|Argentina|Chile|Perú|Ecuador"]({{bbox}});
+);
+out body;
+>;
+out skel qt;
+```
+
 
 ```sh
-
 sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr  -overwrite -lco GEOMETRY_NAME=geometry -lco LAUNDER=NO -f "PostgreSQL" PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " /tmp/export123.geojson
 ```
 
