@@ -166,9 +166,34 @@ Atribuição de códigos de baixo pra cima e da esquerda para direita. Ainda, us
 ![n2_zorder_eez](https://user-images.githubusercontent.com/41844788/228346926-4e5f528f-36e8-46ee-b72c-28ea8342829f.png)
 
 
-SQL para gerar:
+Passos usados pra gerar:
+
+
+```sh
+
+sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr  -overwrite -lco GEOMETRY_NAME=geometry -lco LAUNDER=NO -f "PostgreSQL" PG:" dbname='dl03t_main' host='localhost' port='5432' user='postgres' " /tmp/export123.geojson
+```
 
 ```sql
+INSERT INTO optim.jurisdiction_eez(osm_id,isolabel_ext,geom)
+SELECT split_part(id,'/',2)::bigint AS osm_id,
+      CASE id
+      WHEN 'relation/5748044' THEN 'BR'
+      WHEN 'relation/2083719' THEN 'CO'
+      WHEN 'relation/3969510' THEN 'CL'
+      WHEN 'relation/7751575' THEN 'EC'
+      WHEN 'relation/5748123' THEN 'CO/JM'
+      END AS isolabel_ext,
+      geometry AS geom
+FROM export123
+;
+
+CREATE VIEW newgridco.jurisd_eez AS
+SELECT *
+FROM optim.jurisdiction_eez g
+WHERE isolabel_ext IN ('CO','CO/JM')
+;
+
 DROP VIEW IF EXISTS newgridco.ilha_eez_grid_co CASCADE;
 CREATE VIEW newgridco.ilha_eez_grid_co AS
   SELECT lpad((j*10+i)::text,2,'0') AS ij,
