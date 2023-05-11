@@ -191,7 +191,7 @@ mv ${file_basename}.zip /var/www/test.osm.codes/_private/
 Demais grades:
 
 ```sh
-for i in $(seq 1 1 3)
+for i in $(seq 1 1 4)
 do
     file_basename='tunjacover'${i}
     echo ${file_basename}
