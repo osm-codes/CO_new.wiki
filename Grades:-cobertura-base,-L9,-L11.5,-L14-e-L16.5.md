@@ -205,3 +205,20 @@ do
     mv ${file_basename}.zip /var/www/test.osm.codes/_private/
 done
 ```
+
+## Pontos Tunja
+
+```sh
+sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr -overwrite -lco GEOMETRY_NAME=geometry -lco LAUNDER=NO -lco SCHEMA=gradestunja -f "PostgreSQL" PG:" dbname='dl06t_main' host='localhost' port='5432' user='postgres' " /tmp/tunjafinal.geojson
+```
+
+```sql
+CREATE TABLE gradestunja.tunjafinal_osmcode AS
+SELECT "OBJECTID_1","OBJECTID","COD_MPIO","X_LONG","Y_LAT","direccion_","DIRECC_NOR","VEREDA_V2",codigo,codigo_ant, "Criterio_ubicacion", REPLACE(((osmc.encode_postal_co(ST_Transform(geometry,9377),0.5,0,'CO-BOY-Tunja')->'features')[0]->'properties'->>'short_code') ,'CO-15001~','15001-') AS osmcode, geometry
+FROM gradestunja.tunjafinal
+;
+```
+
+```sh
+sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr -lco SIGNIFICANT_FIGURES=17 -f "GeoJSON" /tmp/tunjafinal_osmcode.geojson PG:"dbname='dl06t_main' host='localhost' port='5432' user='postgres'" "gradestunja.tunjafinal_osmcode"
+```
