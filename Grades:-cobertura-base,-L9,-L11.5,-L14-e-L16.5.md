@@ -172,6 +172,45 @@ CREATE TABLE gradestunja.cover4 AS
 ;
 ```
 
+## Cobertura L19 (1m), apenas centróides
+
+```sql
+-- COVER L19 (1m)
+DROP TABLE gradestunja.cover5;
+CREATE TABLE gradestunja.cover5 AS
+  SELECT ROW_NUMBER() OVER (ORDER BY code) AS gid, jurisd_base_id, isolabel_ext, kx_prefix, cindex, code, substring(code,1,length(code)-1) AS prefix, substring(code FROM length(code)) AS suffix, codebits, srid, bbox, geom_centroid, geom
+  FROM
+  (
+    SELECT jurisd_base_id, kx_prefix, regexp_replace(code,'^'||kx_prefix,cindex) AS code, codebits || la AS codebits, srid, bbox, isolabel_ext, cindex, geom, 
+      -- ST_Intersection(geom,
+      --     (
+      --         SELECT ST_Transform(z.geom,e.srid) AS geom_transformed
+      --         FROM optim.vw01full_jurisdiction_geom z
+      --         WHERE isolabel_ext = e.isolabel_ext
+      --     )
+      -- ) AS geom
+      ST_Centroid(geom) AS geom_centroid
+    FROM
+    (
+      SELECT bbox, srid, jurisd_base_id, kx_prefix, cindex, codebits, la, isolabel_ext,
+              natcod.vbit_to_strstd( osmc.vbit_from_16h_to_vbit_b32nvu((codebits || la),jurisd_base_id),'32nvu') AS code,
+              ggeohash.draw_cell_bybox(ggeohash.decode_box2(osmc.vbit_withoutL0(codebits,'CO') || la,bbox,false),false,srid) AS geom
+      FROM gradestunja.cover4 c,
+      unnest('{00000,00001,00010,00011,00100,00101,00110,00111,01000,01001,01010,01011,01100,01101,01110,01111,10000,10001,10010,10011,10100,10101,10110,10111,11000,11001,11010,11011,11100,11101,11110,11111}'::varbit[]) d(la)
+    ) e
+    -- WHERE
+    --     ST_Intersects(
+    --         (
+    --             SELECT ST_Transform(z.geom,e.srid) AS geom_transformed
+    --             FROM optim.vw01full_jurisdiction_geom z
+    --             WHERE isolabel_ext = e.isolabel_ext
+    --         )
+    --     ,e.geom)
+  ) f
+  ORDER BY code
+;
+```
+
 ## Gerar shapefiles
 
 Cobertura base:
