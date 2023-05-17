@@ -1,9 +1,11 @@
+## Carregar arquivos
 ```sh
 shp2pgsql -D -s 4686  PlacasDRural/PlacasDRural.shp abc.placasdrural | psql -q postgres://postgres@localhost/dl06t_main
 
 sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr -overwrite -lco LAUNDER=NO -lco SCHEMA=abc -f "PostgreSQL" PG:" dbname='dl06t_main' host='localhost' port='5432' user='postgres' " /tmp/points-with-proposed-addresses.geojson
 ```
 
+## Join
 ```sql
 dl06t_main=# select count(*) from abc.placasdrural;
  count
@@ -87,6 +89,7 @@ GROUP BY osmcode
 HAVING count(*) > 1;
 ```
 
+## Exportar pra geojson
 ```sh
 sudo docker run --rm --network host -v /tmp/sandbox:/tmp osgeo/gdal ogr2ogr -lco SIGNIFICANT_FIGURES=17 -f "GeoJSON" /tmp/tunjafinal_osmcode.geojson PG:"dbname='dl06t_main' host='localhost' port='5432' user='postgres'" "abc.tunjafinal_with_osmcodes5m"
 ```
